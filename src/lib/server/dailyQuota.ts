@@ -1,11 +1,17 @@
 import { Redis } from "@upstash/redis";
 
 /**
- * Global daily cap for paid AI calls (protection 2), shared by every
+ * Global daily caps for paid AI calls (protection 2), one per feature, shared by every
  * serverless instance through Upstash Redis. Without Redis it only runs in
  * development (per-process memory); in production it fails closed.
  */
 export type QuotaBackend = "redis" | "memory" | "none";
+export type QuotaScope = "catalog" | "recommend";
+
+const LIMITS: Record<QuotaScope, { env: string; fallback: number }> = {
+  catalog: { env: "CATALOG_DAILY_LIMIT", fallback: 300 },
+  recommend: { env: "RECOMMEND_DAILY_LIMIT", fallback: 500 },
+};
 
 const DAY_SECONDS = 24 * 60 * 60;
 
@@ -20,9 +26,9 @@ export function quotaBackend(): QuotaBackend {
   return process.env.NODE_ENV === "production" ? "none" : "memory";
 }
 
-/** UTC day bucket, e.g. "catalog:2026-11-27". */
-export function quotaKey(now: Date): string {
-  return `catalog:${now.toISOString().slice(0, 10)}`;
+/** UTC day bucket per feature, e.g. "catalog:2026-11-27". */
+export function quotaKey(scope: QuotaScope, now: Date): string {
+  return `${scope}:${now.toISOString().slice(0, 10)}`;
 }
 
 const memory = new Map<string, number>();
@@ -35,10 +41,11 @@ export class QuotaUnavailableError extends Error {}
  * burst of parallel requests can never exceed the limit.
  */
 export async function reserveDailySlot(
-  limit: number,
+  scope: QuotaScope,
   now = new Date(),
 ): Promise<{ allowed: boolean; used: number }> {
-  const key = quotaKey(now);
+  const key = quotaKey(scope, now);
+  const limit = dailyLimit(scope);
   const backend = quotaBackend();
 
   if (backend === "memory") {
@@ -58,7 +65,8 @@ export async function reserveDailySlot(
   }
 }
 
-export function dailyLimit(): number {
-  const raw = Number(process.env.CATALOG_DAILY_LIMIT);
-  return Number.isInteger(raw) && raw > 0 ? raw : 300;
+export function dailyLimit(scope: QuotaScope): number {
+  const { env, fallback } = LIMITS[scope];
+  const raw = Number(process.env[env]);
+  return Number.isInteger(raw) && raw > 0 ? raw : fallback;
 }

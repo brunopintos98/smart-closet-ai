@@ -86,7 +86,3 @@ export async function catalogGarments(jpeg: Uint8Array, size: ImageSize): Promis
   if (response.stop_reason !== "end_turn") return { ok: false, reason: "unavailable" };
   return items.length > 0 ? { ok: true, items } : { ok: false, reason: "notGarment" };
 }
-
-export function isAnthropicConfigured(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
-}

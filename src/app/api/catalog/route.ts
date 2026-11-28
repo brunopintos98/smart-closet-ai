@@ -1,8 +1,9 @@
 import { connection, type NextRequest } from "next/server";
 import { readJpegSize } from "@/lib/catalog/jpeg";
 import { CATALOG_MAX_BYTES, type CatalogErrorCode, validateCatalogImage } from "@/lib/catalog/limits";
-import { catalogGarments, isAnthropicConfigured } from "@/lib/server/catalogService";
-import { dailyLimit, QuotaUnavailableError, quotaBackend, reserveDailySlot } from "@/lib/server/dailyQuota";
+import { isAnthropicConfigured } from "@/lib/server/aiConfig";
+import { catalogGarments } from "@/lib/server/catalogService";
+import { QuotaUnavailableError, quotaBackend, reserveDailySlot } from "@/lib/server/dailyQuota";
 
 export const maxDuration = 30;
 
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
 
   // Protection 2: global daily cap, reserved before the paid call.
   try {
-    const { allowed } = await reserveDailySlot(dailyLimit());
+    const { allowed } = await reserveDailySlot("catalog");
     if (!allowed) return fail("dailyLimit");
   } catch (error) {
     if (error instanceof QuotaUnavailableError) return fail("unavailable");
