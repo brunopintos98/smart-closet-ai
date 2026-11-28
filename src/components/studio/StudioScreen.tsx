@@ -15,7 +15,6 @@ import { useWeather } from "@/lib/weather/useWeather";
 import type { SavedOutfit, ScoredOutfit } from "@/types/outfit";
 import type { Occasion } from "@/types/wardrobe";
 import type { WeatherSnapshot } from "@/types/weather";
-import { StatusBadge } from "../StatusBadge";
 import { useToast } from "../Toast";
 import { WeatherCard } from "../WeatherCard";
 import { ColdStartNotice } from "./ColdStartNotice";
@@ -133,7 +132,6 @@ export function StudioScreen() {
       <header className="space-y-2">
         <div className="flex items-center gap-2">
           <p className="eyebrow">{copy.studio.eyebrow}</p>
-          <StatusBadge status="working" />
         </div>
         <h1 className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl">{copy.studio.title}</h1>
         <p className="max-w-prose text-muted">{copy.studio.subtitle}</p>

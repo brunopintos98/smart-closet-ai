@@ -234,7 +234,7 @@ export function GarmentForm({
                 {ai.busy ? <Loader2 className="size-4 animate-spin" /> : <Wand2 className="size-4" />}
                 {copy.garmentForm.aiButton}
               </button>
-              {aiEnabled !== null && <StatusBadge status={aiEnabled ? "working" : "comingSoon"} />}
+              {aiEnabled === false && <StatusBadge status="comingSoon" />}
             </div>
             <p className="mt-2 text-xs text-muted">
               {aiEnabled === null

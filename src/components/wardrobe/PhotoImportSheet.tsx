@@ -138,7 +138,7 @@ export function PhotoImportSheet({ open, onClose }: { open: boolean; onClose: ()
       <div className="space-y-5">
         <div className="flex items-start justify-between gap-3">
           <p className="text-sm text-muted">{copy.photoImport.intro}</p>
-          {enabled !== null && <StatusBadge status={enabled ? "working" : "comingSoon"} />}
+          {enabled === false && <StatusBadge status="comingSoon" />}
         </div>
 
         {enabled === false ? (

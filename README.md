@@ -2,11 +2,13 @@
 
 Asistente de estilo que te ayuda a decidir **qué ponerte hoy con la ropa que ya tenés**, según la ocasión y el clima del día.
 
-Proyecto de MBA (Product, Technology & Operations 4.0, UCEMA). Es una primera versión: algunas cosas funcionan de verdad, otras están simuladas y otras aparecen como "Próximamente". Dentro de la app, cada función lleva una etiqueta con su estado y la página **Sobre este prototipo** (`/about`) tiene la lista completa.
+Proyecto de MBA (Product, Technology & Operations 4.0, UCEMA). Es una primera versión: algunas cosas funcionan de verdad, otras están simuladas y otras aparecen como "Próximamente". Dentro de la app se marca lo simulado y lo que todavía no existe ("Próximamente"); lo que funciona no lleva etiqueta. La página **Sobre este prototipo** (`/about`) tiene la lista completa.
 
 **Usuario objetivo:** alguien que a la mañana, antes de salir, pierde tiempo eligiendo qué ponerse y termina usando siempre lo mismo.
 
 ## Estado de cada función
+
+En las pantallas, lo que funciona no lleva etiqueta (es lo normal). Solo se marca lo **Simulado** y lo **Próximamente**. La página `/about` lista todo, con su estado.
 
 ### ✅ Funciona
 | Función | Detalle |

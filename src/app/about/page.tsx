@@ -26,7 +26,9 @@ export default function AboutPage() {
         <dl className="space-y-3 text-sm">
           {ORDER.map((s) => (
             <div key={s} className="flex items-start gap-3">
-              <dt className="w-28 shrink-0"><StatusBadge status={s} /></dt>
+              <dt className="w-28 shrink-0">
+                {s === "working" ? <span className="text-xs text-muted">{about.noLabel}</span> : <StatusBadge status={s} />}
+              </dt>
               <dd className="text-muted">{about.legend[s]}</dd>
             </div>
           ))}
@@ -36,7 +38,7 @@ export default function AboutPage() {
       {ORDER.map((s) => (
         <section key={s} className="space-y-3">
           <h2 className="flex items-center gap-2 font-serif text-2xl">
-            {copy.status[s]} <StatusBadge status={s} />
+            {copy.status[s]} {s !== "working" && <StatusBadge status={s} />}
           </h2>
           <ul className="divide-y divide-line overflow-hidden rounded-3xl bg-surface ring-1 ring-line">
             {about.capabilities.filter((c) => c.status === s).map((c) => (

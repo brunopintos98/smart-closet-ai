@@ -6,7 +6,6 @@ import { copy, occasionLabels } from "@/copy/es-AR";
 import { savedOutfitsStore, useSavedOutfits } from "@/lib/store/appStore";
 import type { SavedOutfit } from "@/types/outfit";
 import { GarmentImage } from "./GarmentImage";
-import { StatusBadge } from "./StatusBadge";
 import { useToast } from "./Toast";
 
 const dateFormat = new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long" });
@@ -54,7 +53,6 @@ export function SavedScreen() {
       <header className="space-y-2">
         <div className="flex items-center gap-2">
           <p className="eyebrow">{copy.saved.eyebrow}</p>
-          <StatusBadge status="working" />
         </div>
         <h1 className="font-serif text-4xl tracking-tight">{copy.saved.title}</h1>
       </header>

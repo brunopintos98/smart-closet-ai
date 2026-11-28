@@ -6,7 +6,6 @@ import { copy, weatherCodeLabel } from "@/copy/es-AR";
 import { searchCities } from "@/lib/weather/client";
 import type { GeocodingResult } from "@/lib/weather/openMeteo";
 import type { WeatherController } from "@/lib/weather/useWeather";
-import { StatusBadge } from "./StatusBadge";
 
 function locationLabel(w: WeatherController): string {
   if (!w.location) return "";
@@ -141,7 +140,6 @@ export function WeatherCard({ weather }: { weather: WeatherController }) {
     <section className="rounded-3xl bg-surface p-5 ring-1 ring-line" aria-labelledby="weather-title">
       <div className="flex items-center justify-between gap-2">
         <h2 id="weather-title" className="eyebrow">{copy.weather.title}</h2>
-        <StatusBadge status="working" />
       </div>
 
       {(status === "locating" || status === "loading") && !weather.manualMode && (

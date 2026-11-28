@@ -45,7 +45,7 @@ export function OccasionChat({
         <label id="chat-label" htmlFor="chat-input" className="flex items-center gap-2 text-sm font-medium">
           <MessageCircle className="size-4" /> {chat.label}
         </label>
-        <StatusBadge status={aiEnabled ? "working" : "simulated"} />
+        {!aiEnabled && <StatusBadge status="simulated" />}
       </div>
       <form onSubmit={submit} className="flex gap-2">
         <input

@@ -78,7 +78,6 @@ export function WardrobeScreen() {
       <header className="space-y-2">
         <div className="flex items-center gap-2">
           <p className="eyebrow">{copy.wardrobe.eyebrow}</p>
-          <StatusBadge status="working" />
         </div>
         <div className="flex items-end justify-between gap-4">
           <h1 className="font-serif text-4xl tracking-tight">{copy.wardrobe.title}</h1>

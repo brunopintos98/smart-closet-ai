@@ -402,8 +402,9 @@ export const copy = {
     intro:
       "Smart Closet AI V1 es un prototipo de un proyecto de MBA (Product, Technology & Operations 4.0, UCEMA). Cada función está etiquetada con su estado.",
     legendTitle: "Cómo leer las etiquetas",
+    noLabel: "Sin etiqueta",
     legend: {
-      working: "Funciona de verdad con tus datos.",
+      working: "Funciona de verdad con tus datos. En la app no lleva etiqueta: es lo normal.",
       simulated: "Se ve como la versión final, pero por dentro es una versión simple.",
       comingSoon: "Es una idea visible para mostrar hacia dónde va el producto. No hace nada todavía.",
     },

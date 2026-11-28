@@ -15,8 +15,9 @@ const DOT: Record<Status, string> = {
 };
 
 /**
- * Required on every feature surface: shows whether it really works,
- * is simulated, or is only a concept ("Próximamente").
+ * Working is the default and carries no badge in the app. Screens show only
+ * "Simulado" and "Próximamente"; the "working" variant is used on /about,
+ * which lists every capability with its state.
  */
 export function StatusBadge({ status, className = "" }: { status: Status; className?: string }) {
   return (

@@ -48,7 +48,7 @@ export function OutfitResult({
 
       {engine === "ai" && outfit.reasons.some((r) => r.code === "freeText") && (
         <p className="flex items-center gap-2 text-sm">
-          <Sparkles className="size-4 text-accent" /> {copy.studio.engineAi} <StatusBadge status="working" />
+          <Sparkles className="size-4 text-accent" /> {copy.studio.engineAi}
         </p>
       )}
       {(fallbackReason === "dailyLimit" || fallbackReason === "unavailable") && (

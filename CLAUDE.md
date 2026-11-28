@@ -10,10 +10,10 @@ Style assistant prototype (MBA project, UCEMA), now V2. Next.js App Router + Typ
 - **All UI strings live in `src/copy/es-AR.ts`.** Never hardcode Spanish in components. Recommendation explanations are structured codes (`Reason`, `RuleViolation` in `src/types/outfit.ts`) formatted by `formatReason` / `formatViolation` in the copy file.
 
 ## Status labeling (graded by the course)
-Every feature surface must show a `StatusBadge` (`src/components/StatusBadge.tsx`):
-- `working` → "Funciona": really works with the user's data.
-- `simulated` → "Simulado": looks real but is a simple stand-in (e.g. keyword chat).
-- `comingSoon` → "Próximamente": visible concept, does nothing (disabled or shows a toast).
+Working is the default and has **no badge** on screens. Use `StatusBadge` (`src/components/StatusBadge.tsx`) only for:
+- `simulated` → "Simulado": looks real but is a simple stand-in (sample wardrobe; the chat when AI is not configured).
+- `comingSoon` → "Próximamente": visible concept, does nothing (disabled or shows a toast); also AI buttons when the deployment has no AI configured.
+The `/about` page lists every capability, including the working ones, with its state.
 
 When you add, change or promote a feature, update **both** its badge and the capability list in `copy.about.capabilities` (rendered at `/about`), plus the README tables.
 
