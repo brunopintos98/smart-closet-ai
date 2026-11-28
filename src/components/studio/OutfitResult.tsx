@@ -4,6 +4,9 @@ import { Bookmark, BookmarkCheck, Check, Info, RefreshCw, Share2, Sparkles, Tria
 import { copy, formatReason, formatViolation } from "@/copy/es-AR";
 import type { AiFallbackReason, RecommendationEngine } from "@/lib/recommendation";
 import type { OutfitPieces, ScoredOutfit } from "@/types/outfit";
+import { useState } from "react";
+import type { Garment } from "@/types/wardrobe";
+import { GarmentDetailSheet } from "../GarmentDetailSheet";
 import { GarmentImage } from "../GarmentImage";
 import { StatusBadge } from "../StatusBadge";
 import { useToast } from "../Toast";
@@ -32,6 +35,7 @@ export function OutfitResult({
   onSave: () => void;
 }) {
   const toast = useToast();
+  const [detail, setDetail] = useState<Garment | null>(null);
   const pieces = ORDER.flatMap((slot) => {
     const g = outfit.pieces[slot];
     return g ? [{ slot, garment: g }] : [];
@@ -60,11 +64,18 @@ export function OutfitResult({
       <ul className={`grid gap-3 ${pieces.length > 3 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
         {pieces.map(({ slot, garment }) => (
           <li key={garment.id} className="overflow-hidden rounded-2xl bg-surface ring-1 ring-line">
-            <GarmentImage garment={garment} className="aspect-square" />
-            <div className="p-3">
-              <p className="eyebrow !text-[10px]">{copy.studio.pieceLabels[slot]}</p>
-              <p className="mt-0.5 text-sm leading-snug">{garment.name}</p>
-            </div>
+            <button
+              type="button"
+              className="block w-full text-left transition hover:bg-sand/50"
+              onClick={() => setDetail(garment)}
+              aria-label={copy.garmentDetail.open(garment.name)}
+            >
+              <GarmentImage garment={garment} className="aspect-square" />
+              <div className="p-3">
+                <p className="eyebrow !text-[10px]">{copy.studio.pieceLabels[slot]}</p>
+                <p className="mt-0.5 text-sm leading-snug">{garment.name}</p>
+              </div>
+            </button>
           </li>
         ))}
       </ul>
@@ -111,6 +122,8 @@ export function OutfitResult({
       >
         <Share2 className="size-4" /> {copy.studio.share} <StatusBadge status="comingSoon" />
       </button>
+
+      <GarmentDetailSheet garment={detail} onClose={() => setDetail(null)} />
     </section>
   );
 }

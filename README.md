@@ -19,7 +19,7 @@ En las pantallas, lo que funciona no lleva etiqueta (es lo normal). Solo se marc
 | Armame un conjunto | Motor de reglas: arriba + abajo + calzado (o prenda entera + calzado), y abrigo si hace frío o llueve. |
 | Por qué este conjunto | Motivos en lenguaje simple ("Sumamos blazer azul marino porque a las 9 h hacen 11 °C"). Si ningún conjunto cumple todas las reglas, muestra el mejor posible y aclara qué regla no se cumple. |
 | Probá otra | Siguiente mejor opción, sin repetir y cambiando al menos dos prendas cuando se puede. |
-| Guardarropa | Tu ropa: alta con foto (cámara o galería, a mano o detectada con IA), filtros por categoría, edición y borrado. Arranca vacío: no hay guardarropa de muestra. |
+| Guardarropa | Tu ropa: alta con foto (cámara o galería, a mano o detectada con IA), filtros por categoría, detalle de cada prenda (tu foto + la ilustración de la app y todos sus datos), edición y borrado. Arranca vacío: no hay guardarropa de muestra. |
 | Guardados | Conjuntos con fecha, ocasión y clima del día. Se pueden borrar. |
 | Borrar mis datos | Desde el perfil, borra prendas, fotos y conjuntos del navegador. |
 | Catalogar con IA (V2) | En el formulario de prenda, Claude Haiku 5.5 completa los datos a partir de la foto; el usuario revisa antes de guardar. Requiere configuración (ver abajo); si falta, la app muestra un mensaje y se completa a mano. |

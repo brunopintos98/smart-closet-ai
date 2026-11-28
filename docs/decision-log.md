@@ -119,3 +119,9 @@ Formato: fecha · decisión · motivo · alternativas descartadas.
 - **Motivo:** con la detección de prendas por foto, cargar la ropa propia lleva un minuto, y el guardarropa de muestra ya no aporta. Lo único que seguía simulado era el chat sin IA, que en el despliegue real siempre tiene IA.
 - **Reemplaza:** la decisión 8 (ilustraciones de muestra). Las ilustraciones SVG siguen en uso para prendas sin foto. El guardarropa de 13 prendas queda solo como dato de prueba (`testWardrobe.ts`).
 - **Costo aceptado:** la demo ya no funciona "desde el primer segundo", como pedía la especificación original. Antes de presentar, conviene cargar algunas prendas en el dispositivo de la demo.
+
+### 23. Detalle de prenda y fotos en recomendaciones con IA (28/11/2026)
+- **Decisión:** al tocar una prenda, en el Estudio o en el Guardarropa, se abre su detalle con la foto del usuario, la ilustración y todos sus datos. Desde el Guardarropa también se puede editar.
+- **Bug corregido:** el servidor de recomendación recibe las prendas sin la referencia a la foto (por privacidad), así que los conjuntos volvían sin foto y se guardaban así. Ahora `rehydrateGarments` reemplaza cada prenda de la respuesta por la del usuario con el mismo id.
+- **Nombre "Ilustración", no "generada con IA":** el dibujo lo hace la app con SVG según el tipo y el color. Claude no genera imágenes; generar una foto con IA requeriría otro servicio pago. Se rotula como lo que es.
+- **Motivos de la IA:** las instrucciones ahora prohíben mencionar el puntaje, "las reglas", candidatos o ids, que son internos (en producción aparecía "con puntaje 97").

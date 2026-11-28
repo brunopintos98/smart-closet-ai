@@ -1,4 +1,6 @@
 import { toRecommendRequest } from "./ai/request";
+import type { OutfitPieces } from "@/types/outfit";
+import type { Garment } from "@/types/wardrobe";
 import type { OutfitRecommender, RecommendationInput, RecommendationResult } from "./types";
 
 const TIMEOUT_MS = 15_000;
@@ -11,6 +13,31 @@ function looksLikeResult(value: unknown): value is RecommendationResult {
   if (v.status === "ok") return Array.isArray(v.outfits) && v.outfits.length > 0;
   if (v.status === "insufficient") return Array.isArray(v.missing);
   return false;
+}
+
+/**
+ * The server only gets photo-free garment data, so its outfits come back
+ * without photos. Swap every piece for the user's own garment (same id) so
+ * the Studio and saved outfits show the real photos again.
+ */
+export function rehydrateGarments(result: RecommendationResult, garments: Garment[]): RecommendationResult {
+  if (result.status !== "ok") return result;
+  const byId = new Map(garments.map((g) => [g.id, g]));
+  const swap = (g: Garment | undefined) => (g ? (byId.get(g.id) ?? g) : undefined);
+  return {
+    ...result,
+    outfits: result.outfits.map((o) => {
+      const pieces: OutfitPieces = {
+        top: swap(o.pieces.top),
+        bottom: swap(o.pieces.bottom),
+        onePiece: swap(o.pieces.onePiece),
+        outerwear: swap(o.pieces.outerwear),
+        footwear: swap(o.pieces.footwear)!,
+      };
+      (Object.keys(pieces) as (keyof OutfitPieces)[]).forEach((k) => pieces[k] === undefined && delete pieces[k]);
+      return { ...o, pieces };
+    }),
+  };
 }
 
 /**
@@ -36,7 +63,7 @@ export class LlmRecommender implements OutfitRecommender {
       });
       if (response.ok) {
         const body: unknown = await response.json();
-        if (looksLikeResult(body)) return body;
+        if (looksLikeResult(body)) return rehydrateGarments(body, input.garments);
       }
     } catch {
       // Fall through to the rules.

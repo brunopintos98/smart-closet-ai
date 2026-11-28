@@ -350,6 +350,23 @@ export const copy = {
     noPhotoThumb: "Sin recorte: usamos un dibujo de la prenda.",
   },
 
+  garmentDetail: {
+    open: (name: string) => `Ver detalle de ${name}`,
+    photo: "Tu foto",
+    noPhoto: "Esta prenda no tiene foto. Podés agregarle una desde Editar.",
+    illustration: "Ilustración",
+    illustrationNote: "Dibujo que hace la app según el tipo y el color de la prenda.",
+    category: "Categoría",
+    color: "Color",
+    warmth: "Abrigo",
+    formality: "Formalidad",
+    occasions: "Ocasiones",
+    rain: "Lluvia",
+    rainYes: "Apta para lluvia",
+    rainNo: "No apta para lluvia",
+    edit: "Editar prenda",
+  },
+
   saved: {
     eyebrow: "Guardados",
     title: "Tus conjuntos",
@@ -413,7 +430,7 @@ export const copy = {
       { status: "working", name: "Recomendación con IA", detail: "Las reglas arman los mejores 15 conjuntos y Claude Haiku 5.5 elige los 3 mejores según lo que contaste, con una explicación en tus palabras. Si la IA falla o se llega al tope diario, deciden las reglas y la app lo avisa." },
       { status: "working", name: "Explicación del conjunto", detail: "Cada sugerencia dice por qué se eligió y qué regla no se cumplió, si hay alguna." },
       { status: "working", name: "Probá otra", detail: "Muestra la siguiente mejor opción sin repetir." },
-      { status: "working", name: "Guardarropa", detail: "Carga de tu ropa con foto (a mano o detectada con IA), filtros, edición y borrado." },
+      { status: "working", name: "Guardarropa", detail: "Carga de tu ropa con foto (a mano o detectada con IA), filtros, detalle de cada prenda con su foto y su ilustración, edición y borrado." },
       { status: "working", name: "Conjuntos guardados", detail: "Con fecha, ocasión y clima del día. Se pueden borrar." },
       { status: "working", name: "Chat \"Contame a dónde vas\"", detail: "Con IA activada, Claude Haiku 5.5 lee lo que escribís y lo usa para elegir entre los conjuntos que arman las reglas. Además detecta palabras clave para preseleccionar la ocasión." },
       { status: "working", name: "Catalogar con IA", detail: "Claude Haiku 5.5 completa nombre, categoría, color, abrigo, formalidad, ocasiones y lluvia a partir de la foto. Vos revisás antes de guardar. Tiene un límite diario de fotos para controlar el costo." },

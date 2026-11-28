@@ -7,6 +7,7 @@ import { COLORS } from "@/lib/recommendation/colors";
 import { deletePhoto } from "@/lib/storage/photos";
 import { garmentsStore, useMyGarments } from "@/lib/store/appStore";
 import { GARMENT_CATEGORIES, type Garment, type GarmentCategory } from "@/types/wardrobe";
+import { GarmentDetailSheet } from "../GarmentDetailSheet";
 import { GarmentImage } from "../GarmentImage";
 import { useToast } from "../Toast";
 import { GarmentForm } from "./GarmentForm";
@@ -15,12 +16,26 @@ import { PhotoImportSheet } from "./PhotoImportSheet";
 type Filter = GarmentCategory | "all";
 type FormState = { open: false } | { open: true; garment: Garment | null; nonce: number };
 
-function GarmentCard({ garment, onEdit, onDelete }: { garment: Garment; onEdit?: () => void; onDelete?: () => void }) {
+function GarmentCard({
+  garment,
+  onOpen,
+  onEdit,
+  onDelete,
+}: {
+  garment: Garment;
+  onOpen: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
+}) {
   return (
     <li className="group overflow-hidden rounded-2xl bg-surface ring-1 ring-line">
-      <GarmentImage garment={garment} className="aspect-[4/5]" />
+      <button type="button" className="block w-full text-left" onClick={onOpen} aria-label={copy.garmentDetail.open(garment.name)}>
+        <GarmentImage garment={garment} className="aspect-[4/5]" />
+      </button>
       <div className="space-y-1 p-3">
-        <p className="text-sm leading-snug">{garment.name}</p>
+        <button type="button" className="text-left text-sm leading-snug hover:underline" onClick={onOpen}>
+          {garment.name}
+        </button>
         <p className="flex items-center gap-1.5 text-xs text-muted">
           <span className="size-2.5 rounded-full ring-1 ring-black/15" style={{ backgroundColor: COLORS[garment.color].hex }} aria-hidden="true" />
           {colorLabels[garment.color]} · {warmthLabels[garment.warmth]} · F{garment.formality}
@@ -49,6 +64,8 @@ export function WardrobeScreen() {
   const [filter, setFilter] = useState<Filter>("all");
   const [form, setForm] = useState<FormState>({ open: false });
   const [importOpen, setImportOpen] = useState<number | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const detail = garments.find((g) => g.id === detailId) ?? null;
 
   const openAdd = () => setForm({ open: true, garment: null, nonce: Date.now() });
 
@@ -121,12 +138,22 @@ export function WardrobeScreen() {
             <GarmentCard
               key={g.id}
               garment={g}
+              onOpen={() => setDetailId(g.id)}
               onEdit={() => setForm({ open: true, garment: g, nonce: Date.now() })}
               onDelete={() => remove(g)}
             />
           ))}
         </ul>
       )}
+
+      <GarmentDetailSheet
+        garment={detail}
+        onClose={() => setDetailId(null)}
+        onEdit={(g) => {
+          setDetailId(null);
+          setForm({ open: true, garment: g, nonce: Date.now() });
+        }}
+      />
 
       {importOpen !== null && <PhotoImportSheet key={importOpen} open onClose={() => setImportOpen(null)} />}
 

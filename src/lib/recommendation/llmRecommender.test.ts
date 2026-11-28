@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TEST_WARDROBE } from "@/lib/recommendation/testWardrobe";
-import { LlmRecommender } from "./llmRecommender";
+import { LlmRecommender, rehydrateGarments } from "./llmRecommender";
 import { RuleBasedRecommender } from "./ruleBasedRecommender";
 import { weather } from "./testUtils";
 import type { RecommendationInput } from "./types";
@@ -56,5 +56,26 @@ describe("getRecommender", () => {
     const { getRecommender } = await import("./index");
     expect(getRecommender({ ai: false }).id).toBe("rule-based-v1");
     expect(getRecommender({ ai: true }).id).toBe("llm-v2");
+  });
+});
+
+describe("rehydrateGarments", () => {
+  it("puts the user's photos back on the server's photo-free pieces", async () => {
+    const withPhotos = TEST_WARDROBE.map((g) => ({ ...g, photoId: `photo-${g.id}` }));
+    const serverResult = await rules.recommend({ ...input, garments: TEST_WARDROBE });
+    const result = rehydrateGarments(serverResult, withPhotos);
+    if (result.status !== "ok") throw new Error("expected ok");
+    for (const o of result.outfits) {
+      for (const g of Object.values(o.pieces)) expect(g?.photoId).toBe(`photo-${g?.id}`);
+      expect("onePiece" in o.pieces || "top" in o.pieces).toBe(true);
+    }
+  });
+
+  it("is applied to the server answer", async () => {
+    const withPhotos = TEST_WARDROBE.map((g) => ({ ...g, photoId: `photo-${g.id}` }));
+    const serverResult = { ...(await rules.recommend(input)), engine: "ai" };
+    const result = await new LlmRecommender(rules, async () => Response.json(serverResult)).recommend({ ...input, garments: withPhotos });
+    if (result.status !== "ok") throw new Error("expected ok");
+    expect(result.outfits[0].pieces.footwear.photoId).toMatch(/^photo-/);
   });
 });
