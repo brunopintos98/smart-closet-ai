@@ -4,21 +4,38 @@ import { MessageCircle, Send } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { copy, occasionLabels } from "@/copy/es-AR";
 import { detectOccasion } from "@/lib/recommendation";
+import { MAX_NOTE_LENGTH } from "@/lib/recommendation/ai/request";
 import type { Occasion } from "@/types/wardrobe";
 import { StatusBadge } from "../StatusBadge";
 
-export function OccasionChat({ onDetected }: { onDetected: (o: Occasion) => void }) {
-  const [text, setText] = useState("");
+/**
+ * With AI on, the text is sent as context for the recommendation (the
+ * keyword match still preselects the occasion). Without AI it is the V1
+ * keyword-only simulation.
+ */
+export function OccasionChat({
+  aiEnabled,
+  note,
+  onNoteChange,
+  onDetected,
+}: {
+  aiEnabled: boolean;
+  note: string;
+  onNoteChange: (text: string) => void;
+  onDetected: (o: Occasion) => void;
+}) {
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const chat = copy.studio.chat;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const match = detectOccasion(text);
+    const match = detectOccasion(note);
     if (match) {
       onDetected(match.occasion);
-      setFeedback({ ok: true, message: copy.studio.chat.detected(occasionLabels[match.occasion].toLowerCase(), match.keyword) });
+      const occasion = occasionLabels[match.occasion].toLowerCase();
+      setFeedback({ ok: true, message: aiEnabled ? chat.aiDetected(occasion, match.keyword) : chat.detected(occasion, match.keyword) });
     } else {
-      setFeedback({ ok: false, message: copy.studio.chat.notDetected });
+      setFeedback({ ok: aiEnabled, message: aiEnabled ? chat.aiNoKeyword : chat.notDetected });
     }
   };
 
@@ -26,21 +43,25 @@ export function OccasionChat({ onDetected }: { onDetected: (o: Occasion) => void
     <section className="rounded-3xl bg-surface p-4 ring-1 ring-line" aria-labelledby="chat-label">
       <div className="mb-3 flex items-center justify-between gap-2">
         <label id="chat-label" htmlFor="chat-input" className="flex items-center gap-2 text-sm font-medium">
-          <MessageCircle className="size-4" /> {copy.studio.chat.label}
+          <MessageCircle className="size-4" /> {chat.label}
         </label>
-        <StatusBadge status="simulated" />
+        <StatusBadge status={aiEnabled ? "working" : "simulated"} />
       </div>
       <form onSubmit={submit} className="flex gap-2">
         <input
           id="chat-input"
           className="field"
-          placeholder={copy.studio.chat.placeholder}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
+          placeholder={chat.placeholder}
+          value={note}
+          maxLength={MAX_NOTE_LENGTH}
+          onChange={(e) => {
+            onNoteChange(e.target.value);
+            setFeedback(null);
+          }}
           autoComplete="off"
           enterKeyHint="send"
         />
-        <button className="btn btn-primary px-4" aria-label={copy.studio.chat.send} disabled={!text.trim()}>
+        <button className="btn btn-primary px-4" aria-label={chat.send} disabled={!note.trim()}>
           <Send className="size-4" />
         </button>
       </form>
@@ -49,10 +70,14 @@ export function OccasionChat({ onDetected }: { onDetected: (o: Occasion) => void
           {feedback.message}
         </p>
       )}
-      <p className="mt-3 flex items-start gap-2 text-xs text-muted">
-        <StatusBadge status="comingSoon" />
-        <span className="pt-0.5">{copy.studio.chat.notice}</span>
-      </p>
+      {aiEnabled ? (
+        <p className="mt-3 text-xs text-muted">{chat.aiHint}</p>
+      ) : (
+        <p className="mt-3 flex items-start gap-2 text-xs text-muted">
+          <StatusBadge status="comingSoon" />
+          <span className="pt-0.5">{chat.notice}</span>
+        </p>
+      )}
     </section>
   );
 }

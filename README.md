@@ -21,19 +21,20 @@ Proyecto de MBA (Product, Technology & Operations 4.0, UCEMA). Es una primera ve
 | Guardados | Conjuntos con fecha, ocasión y clima del día. Se pueden borrar. |
 | Borrar mis datos | Desde el perfil, borra prendas, fotos y conjuntos del navegador. |
 | Catalogar con IA (V2) | En el formulario de prenda, Claude Haiku 5.5 completa los datos a partir de la foto; el usuario revisa antes de guardar. Requiere configuración (ver abajo); si falta, el botón aparece como "Próximamente". |
+| Recomendación con IA (V2) | Las reglas arman los mejores 15 conjuntos y Claude Haiku 5.5 elige los 3 mejores, con una explicación en voseo, según lo que escribas en "Contame a dónde vas hoy". Si la IA falla o llega al tope diario, deciden las reglas y la app lo avisa. |
+| Chat "Contame a dónde vas hoy" (V2) | Con IA activa, el texto se usa como contexto para elegir el conjunto. Sin IA vuelve a ser simulado (solo palabras clave). |
 | Detectar prendas en una foto (V2) | Subís una foto con la ropa puesta (por ejemplo, frente al espejo) y la IA detecta cada prenda con un recorte aproximado. Elegís cuáles agregar. Misma configuración que "Catalogar con IA". |
 
 ### 🟡 Simulado
 | Función | Detalle |
 |---|---|
-| Chat "Contame a dónde vas hoy" | Solo detecta palabras clave (oficina, cena, gym, casamiento, etc.) para elegir la ocasión. No hay IA. |
+| Chat "Contame a dónde vas hoy" (sin IA configurada) | Solo detecta palabras clave (oficina, cena, gym, casamiento, etc.) para elegir la ocasión. |
 | Prendas de muestra | Ilustraciones SVG propias, coloreadas según la prenda. No son fotos ni marcas reales. |
 
 ### 🟣 Próximamente (visible, no funcional)
 - Asistente de compras por talle, color y presupuesto (sección Compras; el botón "Avisame cuando esté" solo muestra un mensaje y no guarda nada).
 - Avatar con tus medidas, iniciar sesión y sincronizar entre dispositivos (perfil, arriba a la derecha).
 - Compartir conjunto.
-- Recomendación con un modelo de lenguaje (V2).
 
 ## Cómo funciona la recomendación
 
@@ -72,7 +73,9 @@ flowchart LR
   C["/api/catalog<br/>JPEG ≤ 600 KB · tope diario"]
   UI -- "foto (solo si tocás Catalogar con IA)" --> C --> AN["Anthropic API<br/>Claude Haiku 5.5"]
   C <--> R[("Upstash Redis<br/>contador diario")]
-  REC -. "futuro: LlmRecommender con fallback a reglas" .-> LLM["LLM (no implementado)"]
+  RA["/api/recommend<br/>reglas → 15 candidatos · tope diario"]
+  REC -- "datos de prendas (sin fotos) + nota" --> RA --> AN
+  RA <--> R
 ```
 
 - **Sin backend propio ni base de datos.** Todo lo del usuario queda en el navegador.
@@ -154,7 +157,7 @@ vercel
 vercel --prod
 ```
 
-## Configuración de "Catalogar con IA" (V2)
+## Configuración de la IA (V2): catalogar, detectar prendas y recomendar
 
 La función queda **apagada** si falta alguna de estas variables. La app sigue funcionando con carga manual.
 
@@ -163,10 +166,11 @@ La función queda **apagada** si falta alguna de estas variables. La app sigue f
 | `ANTHROPIC_API_KEY` | Sí | API key de Anthropic. Usá una key propia del proyecto, en un workspace separado, con crédito prepago chico y sin recarga automática (es el tope de gasto real). |
 | `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` (o `KV_REST_API_URL` y `KV_REST_API_TOKEN`) | Sí, en producción | Contador del tope diario compartido entre instancias. Si faltan en producción, la IA se apaga (falla cerrada). |
 | `CATALOG_DAILY_LIMIT` | No (300) | Fotos analizadas por día entre todos los usuarios. |
+| `RECOMMEND_DAILY_LIMIT` | No (500) | Recomendaciones con IA por día entre todos los usuarios. Al llegar, deciden las reglas. |
 
 En Vercel: Project → Settings → Environment Variables, y volvé a desplegar. Para Redis, la integración de Upstash del Marketplace de Vercel carga las variables sola.
 
-**Protecciones contra abuso:** (1) tope de gasto con crédito prepago en Anthropic; (2) tope diario global reservado antes de cada llamada; (4) solo JPEG de hasta 600 KB y 1100 px, instrucciones fijas sin texto del usuario y respuesta acotada a 3.000 tokens; (6) la key vive solo en el servidor. Costo estimado: ~US$ 0,0005 a 0,001 por foto, con un peor caso de ~US$ 0,0017 (a confirmar con los logs `catalog: usage`).
+**Protecciones contra abuso:** (1) tope de gasto con crédito prepago en Anthropic; (2) tope diario global reservado antes de cada llamada; (4) solo JPEG de hasta 600 KB y 1100 px, instrucciones fijas sin texto del usuario y respuesta acotada a 3.000 tokens; (6) la key vive solo en el servidor. Costo estimado: ~US$ 0,0005 a 0,001 por foto, con un peor caso de ~US$ 0,0017 (logs `catalog: usage`). Recomendación: solo texto, ~US$ 0,0005 a 0,001, peor caso ~US$ 0,0012 (logs `recommend: usage`).
 
 ## Open-Meteo: términos de uso
 
@@ -178,7 +182,7 @@ Revisados el 22/11/2026 en https://open-meteo.com/en/terms y https://open-meteo.
 
 ## Privacidad
 
-No hay cuentas ni servidores con datos personales. Las prendas, fotos y conjuntos quedan solo en el navegador. **Excepción V2:** al tocar "Catalogar con IA" o "Detectar prendas", esa foto (con tu imagen, si aparecés) se envía a Anthropic a través de nuestro servidor, que no la guarda; la app lo avisa antes de enviarla. Los recortes de cada prenda se hacen en el dispositivo. Al servidor llegan las coordenadas redondeadas a 2 decimales (~1 km), que se reenvían a Open-Meteo, y el nombre de la ciudad buscada. Ver `docs/decision-log.md`.
+No hay cuentas ni servidores con datos personales. Las prendas, fotos y conjuntos quedan solo en el navegador. **Excepción V2:** al tocar "Catalogar con IA" o "Detectar prendas", esa foto (con tu imagen, si aparecés) se envía a Anthropic a través de nuestro servidor, que no la guarda; la app lo avisa antes de enviarla. Los recortes de cada prenda se hacen en el dispositivo. Para recomendar con IA se envían los datos de las prendas (sin fotos), el clima, la ocasión y el texto del chat; la app lo avisa debajo del botón. Si la app no pudo confirmar que la IA está activa, no envía nada y recomiendan las reglas en el dispositivo. Al servidor llegan las coordenadas redondeadas a 2 decimales (~1 km), que se reenvían a Open-Meteo, y el nombre de la ciudad buscada. Ver `docs/decision-log.md`.
 
 ## Documentación
 

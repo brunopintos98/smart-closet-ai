@@ -95,3 +95,21 @@ Formato: fecha · decisión · motivo · alternativas descartadas.
 ### 18. Reintento automático del clima (28/11/2026)
 - **Decisión:** el cliente reintenta una vez, a los 1,5 s, si `/api/weather` falla. El timeout hacia Open-Meteo pasa de 4 a 6 s.
 - **Motivo:** en la preview de Vercel el clima falló una vez y, al rato, el mismo endpoint respondió bien. La causa exacta no quedó registrada; lo más probable es un rechazo o una demora momentánea de Open-Meteo hacia IPs compartidas. Si los dos intentos fallan, sigue el fallback manual.
+
+## V3 (28/11/2026): recomendación con IA
+
+### 19. Las reglas arman, la IA elige y explica
+- **Decisión:** `/api/recommend` corre el motor de reglas en el servidor, le pasa a Claude Haiku 5.5 los mejores 15 conjuntos (con ids cortos `c1`...`c15`, sin ids de prendas ni fotos) y la IA devuelve hasta 3 elegidos con 1 a 3 motivos en voseo. `applyAiPicks` descarta ids desconocidos o repetidos; el resto de la lista sigue en el orden de las reglas, así "Probá otra" funciona igual.
+- **Motivo:** la IA nunca puede recomendar una prenda que el usuario no tiene ni saltear reglas duras (lluvia, formalidad), porque solo elige entre candidatos válidos. La entrada es chica (texto), así que es barato. Lo que mejora es visible en la demo: entiende lo que escribís y explica mejor.
+- **Descartado:** que la IA arme conjuntos libremente (inventa prendas, rompe reglas, prompts más largos) y Sonnet 5.5 (~15 a 20 veces más caro por recomendación).
+- **Abrigo opcional:** si el usuario escribió algo, el pool también incluye variantes con abrigo aunque el clima no lo pida ("puede refrescar"). Esas variantes restan puntaje (más con calor), así que las reglas solas nunca las ponen primero.
+
+### 20. Chat "Contame a dónde vas" pasa de Simulado a Funciona
+- **Decisión:** con IA activa, el texto (hasta 200 caracteres) viaja como contexto. La detección de palabras clave se mantiene para preseleccionar la ocasión. Sin IA, el chat vuelve a ser "Simulado".
+- **Inyección de instrucciones:** el texto va dentro del JSON como dato, las instrucciones fijas le dicen al modelo que nunca lo trate como orden, y la salida está forzada a un esquema que solo admite ids de candidatos y motivos cortos (máximo 180 caracteres, que se muestran como texto). En el peor caso, un texto malicioso solo puede cambiar el orden o el texto de los motivos de su propia recomendación.
+
+### 21. Protecciones y privacidad de la recomendación
+- **Tope diario separado:** 500 por día (`RECOMMEND_DAILY_LIMIT`), con un contador aparte del de fotos, reservado antes de cada llamada. Si se pasa el tope o falla Redis, deciden las reglas y la app lo avisa. Si falta ropa, se responde sin llamar a la IA ni gastar cupo.
+- **Pedido acotado:** cuerpo de hasta 64 KB, hasta 120 prendas y 60 conjuntos recientes, campos validados con Zod, `max_tokens` de 2.000 y timeout de 12 s más 1 reintento.
+- **Costo estimado:** ~2.000 tokens de entrada y ~400 a 1.000 de salida: ~US$ 0,0005 a 0,001 por recomendación con Haiku 5.5 y un peor caso de ~US$ 0,0012. Con 500 por día, el máximo diario ronda US$ 0,60. Se confirma con los logs `recommend: usage`.
+- **Privacidad:** se envían nombre, categoría, color, abrigo, formalidad, ocasiones y lluvia de cada prenda, más el clima, la ocasión y el texto del chat; nunca fotos. El aviso está debajo de "Armame un conjunto". Si la app no pudo confirmar que la IA está activa (y por lo tanto no mostró el aviso), recomienda en el dispositivo sin enviar nada.

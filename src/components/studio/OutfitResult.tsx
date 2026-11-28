@@ -1,7 +1,8 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, Check, RefreshCw, Share2, TriangleAlert } from "lucide-react";
+import { Bookmark, BookmarkCheck, Check, Info, RefreshCw, Share2, Sparkles, TriangleAlert } from "lucide-react";
 import { copy, formatReason, formatViolation } from "@/copy/es-AR";
+import type { AiFallbackReason, RecommendationEngine } from "@/lib/recommendation";
 import type { OutfitPieces, ScoredOutfit } from "@/types/outfit";
 import { GarmentImage } from "../GarmentImage";
 import { StatusBadge } from "../StatusBadge";
@@ -15,9 +16,13 @@ export function OutfitResult({
   total,
   isSaved,
   stale,
+  engine,
+  fallbackReason,
   onTryAnother,
   onSave,
 }: {
+  engine: RecommendationEngine;
+  fallbackReason?: AiFallbackReason;
   outfit: ScoredOutfit;
   position: number;
   total: number;
@@ -40,6 +45,17 @@ export function OutfitResult({
       </div>
 
       {stale && <p className="rounded-xl bg-sand px-3 py-2 text-xs text-muted">{copy.studio.staleHint}</p>}
+
+      {engine === "ai" && outfit.reasons.some((r) => r.code === "freeText") && (
+        <p className="flex items-center gap-2 text-sm">
+          <Sparkles className="size-4 text-accent" /> {copy.studio.engineAi} <StatusBadge status="working" />
+        </p>
+      )}
+      {(fallbackReason === "dailyLimit" || fallbackReason === "unavailable") && (
+        <p className="flex items-start gap-2 rounded-xl bg-sand px-3 py-2 text-xs text-muted" role="status">
+          <Info className="mt-0.5 size-3.5 shrink-0" /> {copy.studio.fallback[fallbackReason]}
+        </p>
+      )}
 
       <ul className={`grid gap-3 ${pieces.length > 3 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
         {pieces.map(({ slot, garment }) => (

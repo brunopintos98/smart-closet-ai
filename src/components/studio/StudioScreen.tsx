@@ -1,9 +1,9 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Loader2, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { copy } from "@/copy/es-AR";
-import { getRecommender, pickNextOutfit, type RecommendationResult } from "@/lib/recommendation";
+import { fetchRecommendEnabled, getRecommender, pickNextOutfit, type RecommendationResult } from "@/lib/recommendation";
 import {
   newId,
   savedOutfitsStore,
@@ -42,13 +42,25 @@ export function StudioScreen() {
   const weather = useWeather();
   const { source, garments } = useActiveWardrobe();
   const saved = useSavedOutfits();
-  const recommender = useMemo(() => getRecommender(), []);
 
   const [occasion, setOccasion] = useState<Occasion>("office");
   const [generated, setGenerated] = useState<Generated | null>(null);
   const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const [aiEnabled, setAiEnabled] = useState(false);
 
-  const inputKey = `${occasion}|${source}|${garments.map((g) => g.id).join(",")}|${weatherKey(weather.weather)}`;
+  useEffect(() => {
+    let cancelled = false;
+    fetchRecommendEnabled().then((enabled) => !cancelled && setAiEnabled(enabled));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // AI only after the notice about what is sent is on screen.
+  const recommender = useMemo(() => getRecommender({ ai: aiEnabled }), [aiEnabled]);
+
+  const inputKey = `${occasion}|${source}|${garments.map((g) => g.id).join(",")}|${weatherKey(weather.weather)}|${note.trim()}`;
 
   const generate = async (forOccasion = occasion, forKey = inputKey) => {
     if (!weather.weather) return;
@@ -60,6 +72,7 @@ export function StudioScreen() {
         weather: weather.weather,
         recentOutfits: saved,
         now: new Date(),
+        note: note.trim() || undefined,
       });
       const current = result.status === "ok" ? result.outfits[0] : null;
       setGenerated({ key: forKey, result, current, shown: new Set(current ? [current.id] : []) });
@@ -127,7 +140,7 @@ export function StudioScreen() {
       </header>
 
       <WeatherCard weather={weather} />
-      <OccasionChat onDetected={changeOccasion} />
+      <OccasionChat aiEnabled={aiEnabled} note={note} onNoteChange={setNote} onDetected={changeOccasion} />
       <OccasionPicker value={occasion} onChange={changeOccasion} />
 
       <div className="space-y-2">
@@ -137,8 +150,10 @@ export function StudioScreen() {
           onClick={() => generate()}
           disabled={!weather.weather || busy}
         >
-          <Sparkles className="size-5" /> {copy.studio.generate}
+          {busy ? <Loader2 className="size-5 animate-spin" /> : <Sparkles className="size-5" />}
+          {busy ? copy.studio.thinking : copy.studio.generate}
         </button>
+        {aiEnabled && <p className="text-center text-xs text-muted">{copy.studio.aiConsent}</p>}
         <p className="text-center text-xs text-muted">
           {source === "sample" ? copy.studio.usingSample : copy.studio.usingMine}{" "}
           <button
@@ -170,6 +185,8 @@ export function StudioScreen() {
           total={generated.result.outfits.length}
           isSaved={isSaved}
           stale={generated.key !== inputKey}
+          engine={generated.result.engine}
+          fallbackReason={generated.result.fallbackReason}
           onTryAnother={tryAnother}
           onSave={save}
         />

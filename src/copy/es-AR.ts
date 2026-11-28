@@ -221,7 +221,15 @@ export const copy = {
     bestEffortTitle: "Ningún conjunto cumple todas las reglas",
     bestEffortBody: "Este es el mejor posible con lo que tenés. Lo que no se cumple:",
     allShown: "Ya viste todas las opciones. Volvemos a la primera.",
-    staleHint: "Cambiaste el clima o tu ropa. Tocá \"Armame un conjunto\" para actualizar.",
+    staleHint: "Cambiaste el clima, tu ropa o lo que escribiste. Tocá \"Armame un conjunto\" para actualizar.",
+    thinking: "Eligiendo el conjunto…",
+    aiConsent:
+      "Con IA: al tocar el botón enviamos a Anthropic los datos de tus prendas (sin fotos), el clima, la ocasión y lo que escribas arriba.",
+    engineAi: "Elegido con IA",
+    fallback: {
+      dailyLimit: "Hoy ya usamos todas las recomendaciones con IA. Este conjunto lo armaron las reglas.",
+      unavailable: "La IA no respondió. Este conjunto lo armaron las reglas.",
+    },
     optionCounter: (n: number, total: number) => `Opción ${n} de ${total}`,
     usingSample: "Estás usando el guardarropa de muestra.",
     usingMine: "Estás usando tu ropa.",
@@ -243,6 +251,10 @@ export const copy = {
         "No te entendimos. Por ahora solo reconocemos palabras como oficina, cena, gym o casamiento. Elegí la ocasión abajo.",
       notice:
         "Por ahora solo detectamos palabras clave. El asistente conversacional con IA llega pronto.",
+      aiHint: "Contá el plan con tus palabras: a dónde vas, con quién, si vas a estar afuera. La IA lo tiene en cuenta al elegir.",
+      aiDetected: (occasion: string, keyword: string) =>
+        `Entendimos "${keyword}": elegimos ${occasion}. El resto lo tenemos en cuenta al armar el conjunto.`,
+      aiNoKeyword: "Lo tenemos en cuenta al armar el conjunto. Revisá que la ocasión de abajo sea la correcta.",
     },
   },
 
@@ -397,22 +409,23 @@ export const copy = {
     },
     privacyTitle: "Tus datos",
     privacy:
-      "No hay cuentas ni servidores con tus datos: tus prendas, fotos y conjuntos quedan solo en este navegador. Para el clima enviamos tu ubicación aproximada (redondeada a ~1 km) a Open-Meteo a través de nuestro servidor. Si usás \"Catalogar con IA\" o \"Detectar prendas en una foto\", esa foto (con tu imagen, si aparecés) se envía a Anthropic para analizarla; nuestro servidor no la guarda. Los recortes de cada prenda se hacen en tu dispositivo.",
+      "No hay cuentas ni servidores con tus datos: tus prendas, fotos y conjuntos quedan solo en este navegador. Para el clima enviamos tu ubicación aproximada (redondeada a ~1 km) a Open-Meteo a través de nuestro servidor. Si usás \"Catalogar con IA\" o \"Detectar prendas en una foto\", esa foto (con tu imagen, si aparecés) se envía a Anthropic para analizarla; nuestro servidor no la guarda. Los recortes de cada prenda se hacen en tu dispositivo. Para recomendar con IA enviamos a Anthropic los datos de tus prendas (sin fotos), el clima, la ocasión y lo que escribas en el chat.",
     back: "Volver",
     capabilities: [
       { status: "working", name: "Clima del día", detail: "Pronóstico de Open-Meteo según tu ubicación o la ciudad que elijas, con cache de 15 minutos." },
       { status: "working", name: "Buscador de ciudades", detail: "Geocoding de Open-Meteo. Si no damos con tu ubicación, usamos Buenos Aires." },
       { status: "working", name: "Clima manual", detail: "Si el pronóstico falla, cargás temperatura y lluvia a mano y la recomendación sigue andando." },
       { status: "working", name: "Armame un conjunto", detail: "Motor de reglas: formalidad, abrigo según la mañana y la tarde, lluvia, colores y no repetir lo que guardaste esta semana." },
+      { status: "working", name: "Recomendación con IA", detail: "Las reglas arman los mejores 15 conjuntos y Claude Haiku 5.5 elige los 3 mejores según lo que contaste, con una explicación en tus palabras. Si la IA falla o se llega al tope diario, deciden las reglas y la app lo avisa." },
       { status: "working", name: "Explicación del conjunto", detail: "Cada sugerencia dice por qué se eligió y qué regla no se cumplió, si hay alguna." },
       { status: "working", name: "Probá otra", detail: "Muestra la siguiente mejor opción sin repetir." },
       { status: "working", name: "Guardarropa", detail: "Guardarropa de muestra y carga de tu ropa con foto, filtros, edición y borrado." },
       { status: "working", name: "Conjuntos guardados", detail: "Con fecha, ocasión y clima del día. Se pueden borrar." },
-      { status: "simulated", name: "Chat \"Contame a dónde vas\"", detail: "Solo detecta palabras clave para elegir la ocasión. No hay IA conversacional." },
+      { status: "working", name: "Chat \"Contame a dónde vas\"", detail: "Con IA activada, Claude Haiku 5.5 lee lo que escribís y lo usa para elegir entre los conjuntos que arman las reglas. Además detecta palabras clave para preseleccionar la ocasión. Sin IA, queda como simulado: solo palabras clave." },
       { status: "simulated", name: "Prendas de muestra", detail: "Ilustraciones generadas por tipo de prenda y color, no fotos reales." },
       { status: "working", name: "Catalogar con IA", detail: "Claude Haiku 5.5 completa nombre, categoría, color, abrigo, formalidad, ocasiones y lluvia a partir de la foto. Vos revisás antes de guardar. Tiene un límite diario de fotos para controlar el costo." },
       { status: "working", name: "Detectar prendas en una foto", detail: "Subís una foto con la ropa puesta (por ejemplo, frente al espejo) y la IA detecta cada prenda, con un recorte aproximado de cada una. Elegís cuáles agregar." },
-      { status: "comingSoon", name: "Recomendación con IA", detail: "Un modelo de lenguaje con respaldo en el motor de reglas actual." },
+
       { status: "comingSoon", name: "Asistente de compras", detail: "Sugerencias por talle, color y presupuesto." },
       { status: "comingSoon", name: "Avatar con tus medidas", detail: "Probar conjuntos sobre un avatar." },
       { status: "comingSoon", name: "Cuenta y sincronización", detail: "Iniciar sesión y tener tu ropa en todos tus dispositivos." },

@@ -2,7 +2,7 @@
 
 @AGENTS.md
 
-Style assistant prototype (MBA project, UCEMA), now V2. Next.js App Router + TypeScript (strict) + Tailwind v4. No backend beyond route handlers, no database, no login. The only paid API is AI cataloging (Claude Haiku 5.5 via `/api/catalog`); outfit recommendation is still rule-based.
+Style assistant prototype (MBA project, UCEMA), now V2. Next.js App Router + TypeScript (strict) + Tailwind v4. No backend beyond route handlers, no database, no login. Paid API calls (Claude Haiku 5.5): AI cataloging / garment detection (`/api/catalog`) and AI outfit picking (`/api/recommend`). Rules still build every candidate outfit.
 
 ## Languages
 - **User-facing text: Spanish (Río de la Plata), voseo** ("elegí", "agregá", "tenés", "probá otra"). Short, warm, no hype.
@@ -35,7 +35,8 @@ docs/decision-log.md  append an entry for every relevant technical decision
 
 ## Recommendation engine
 - UI depends only on `OutfitRecommender` (`src/lib/recommendation/types.ts`), obtained via `getRecommender()` in `src/lib/recommendation/index.ts`.
-- V2 plan: add `LlmRecommender` implementing the same interface, falling back to `RuleBasedRecommender` on error, timeout or invalid output. Swap it in `getRecommender()` only.
+- `LlmRecommender` (V2) posts to `/api/recommend`: the server runs the rules, sends the top 15 candidates (short ids, no garment ids, no photos) to Claude, and `applyAiPicks` keeps only valid candidate ids. Any failure falls back to the rules, and the result says which engine answered (`engine`, `fallbackReason`).
+- `getRecommender({ ai })`: pass `ai: true` only after the UI confirmed AI is enabled and showed the notice of what is sent.
 - Keep rules pure and deterministic (inject `now`). Add a test for every new rule or edge case.
 
 ## Commands
@@ -48,6 +49,6 @@ docs/decision-log.md  append an entry for every relevant technical decision
 - The React lint rules forbid synchronous `setState` inside effects; derive state or set it from async callbacks.
 - A `<fieldset>` with a horizontal scroller needs `min-w-0`, or it widens the page on phones.
 - Open-Meteo free tier: non-commercial, rate-limited per IP, requires the CC BY 4.0 attribution link in the footer. Do not call it from the client directly.
-- Env vars (all optional for the base app): `ANTHROPIC_API_KEY`, `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_*`), `CATALOG_DAILY_LIMIT`. Never commit them; `.env*` is gitignored.
+- Env vars (all optional for the base app): `ANTHROPIC_API_KEY`, `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_*`), `CATALOG_DAILY_LIMIT`, `RECOMMEND_DAILY_LIMIT`. Never commit them; `.env*` is gitignored.
 - AI cataloging must stay bounded: validate the image before any paid call, reserve the daily slot first, keep the prompt fixed (no user text reaches the model), and fail closed in production without Redis. Any new paid call needs the same treatment and a decision-log entry.
 - Data leaving the device must be announced in the UI before it is sent and listed in `copy.about.privacy`.
