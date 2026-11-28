@@ -3,7 +3,7 @@
  * a hard timeout and a per-instance in-memory cache. On Vercel the CDN also
  * caches successful responses through the Cache-Control header.
  */
-export const UPSTREAM_TIMEOUT_MS = 4000;
+export const UPSTREAM_TIMEOUT_MS = 6000;
 
 export type UpstreamErrorCode = "timeout" | "rateLimited" | "upstream" | "badRequest";
 

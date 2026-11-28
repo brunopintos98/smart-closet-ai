@@ -16,8 +16,21 @@ async function getJson<T>(url: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-export function fetchWeather(latitude: number, longitude: number): Promise<WeatherSnapshot> {
-  return getJson(`/api/weather?lat=${latitude}&lon=${longitude}`);
+const RETRY_DELAY_MS = 1500;
+
+/**
+ * One automatic retry: Open-Meteo sometimes rejects or delays requests from
+ * shared hosting IPs for a moment. If both attempts fail, the UI offers the
+ * manual weather controls.
+ */
+export async function fetchWeather(latitude: number, longitude: number): Promise<WeatherSnapshot> {
+  const url = `/api/weather?lat=${latitude}&lon=${longitude}`;
+  try {
+    return await getJson<WeatherSnapshot>(url);
+  } catch {
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    return getJson<WeatherSnapshot>(url);
+  }
 }
 
 export async function searchCities(query: string): Promise<GeocodingResult[]> {
