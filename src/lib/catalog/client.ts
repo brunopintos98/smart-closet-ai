@@ -2,7 +2,7 @@ import type { CatalogErrorCode } from "./limits";
 import type { CatalogSuggestion } from "./schema";
 
 export type CatalogResponse =
-  | { ok: true; suggestion: CatalogSuggestion }
+  | { ok: true; items: CatalogSuggestion[] }
   | { ok: false; code: CatalogErrorCode };
 
 export async function fetchCatalogEnabled(): Promise<boolean> {
@@ -25,8 +25,8 @@ export async function requestCatalog(photo: Blob): Promise<CatalogResponse> {
       body: photo,
       signal: AbortSignal.timeout(35_000),
     });
-    const body = (await response.json()) as { suggestion?: CatalogSuggestion; error?: CatalogErrorCode };
-    if (response.ok && body.suggestion) return { ok: true, suggestion: body.suggestion };
+    const body = (await response.json()) as { items?: CatalogSuggestion[]; error?: CatalogErrorCode };
+    if (response.ok && Array.isArray(body.items) && body.items.length > 0) return { ok: true, items: body.items };
     return { ok: false, code: body.error && KNOWN.includes(body.error) ? body.error : "unavailable" };
   } catch {
     return { ok: false, code: "unavailable" };

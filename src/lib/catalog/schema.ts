@@ -12,13 +12,17 @@ import {
   type Occasion,
   type Warmth,
 } from "@/types/wardrobe";
+import type { ImageSize } from "./jpeg";
 
-/**
- * Shape the model must return (structured outputs). Kept loose on numbers
- * and cross-field rules; `normalizeCatalogOutput` enforces those afterwards.
- */
-export const CatalogOutputSchema = z.object({
-  isGarment: z.boolean(),
+/** Bounding box as returned by the model: absolute pixels, top-left origin. */
+const ModelBoxSchema = z.object({
+  x1: z.number(),
+  y1: z.number(),
+  x2: z.number(),
+  y2: z.number(),
+});
+
+export const CatalogItemSchema = z.object({
   name: z.string(),
   category: z.enum(GARMENT_CATEGORIES),
   kind: z.enum(GARMENT_KINDS),
@@ -27,11 +31,27 @@ export const CatalogOutputSchema = z.object({
   formality: z.number().int(),
   occasions: z.array(z.enum(OCCASIONS)),
   rainFriendly: z.boolean(),
+  box: ModelBoxSchema,
 });
 
-export type CatalogOutput = z.infer<typeof CatalogOutputSchema>;
+/**
+ * Shape the model must return (structured outputs): every clothing item it
+ * can see. Loose on numbers and cross-field rules; `normalizeCatalogOutput`
+ * enforces those afterwards.
+ */
+export const CatalogOutputSchema = z.object({
+  items: z.array(CatalogItemSchema),
+});
 
-/** What the form receives: every field ready to drop into a garment draft. */
+/** Crop rectangle in pixels of the image that was sent. */
+export interface PixelBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** What the client receives: fields ready to drop into a garment draft. */
 export interface CatalogSuggestion {
   name: string;
   category: GarmentCategory;
@@ -41,6 +61,8 @@ export interface CatalogSuggestion {
   formality: Formality;
   occasions: Occasion[];
   rainFriendly: boolean;
+  /** Missing when the model's box was unusable; the UI then uses the drawing. */
+  box?: PixelBox;
 }
 
 /** Kinds that make sense for each category (mirrors the form's choices). */
@@ -52,34 +74,65 @@ export const KINDS_FOR_CATEGORY: Record<GarmentCategory, readonly GarmentKind[]>
   onePiece: ["dress"],
 };
 
+export const MAX_ITEMS = 8;
 const MAX_NAME_LENGTH = 60;
+/** Boxes smaller than this (px) are not worth a thumbnail. */
+const MIN_BOX_SIDE = 24;
 
-/**
- * Validates the model output and repairs what can be repaired safely.
- * Returns null when the photo is not a garment or the output is unusable,
- * so the caller falls back to the manual form.
- */
-export function normalizeCatalogOutput(raw: unknown): CatalogSuggestion | null {
-  const parsed = CatalogOutputSchema.safeParse(raw);
-  if (!parsed.success || !parsed.data.isGarment) return null;
+export function normalizeBox(
+  box: { x1: number; y1: number; x2: number; y2: number },
+  size: ImageSize,
+): PixelBox | undefined {
+  const values = [box.x1, box.y1, box.x2, box.y2];
+  if (!values.every(Number.isFinite)) return undefined;
+  const clampX = (v: number) => Math.min(size.width, Math.max(0, v));
+  const clampY = (v: number) => Math.min(size.height, Math.max(0, v));
+  const left = Math.round(clampX(Math.min(box.x1, box.x2)));
+  const right = Math.round(clampX(Math.max(box.x1, box.x2)));
+  const top = Math.round(clampY(Math.min(box.y1, box.y2)));
+  const bottom = Math.round(clampY(Math.max(box.y1, box.y2)));
+  const width = right - left;
+  const height = bottom - top;
+  if (width < MIN_BOX_SIDE || height < MIN_BOX_SIDE) return undefined;
+  return { x: left, y: top, width, height };
+}
+
+function normalizeItem(raw: unknown, size: ImageSize): CatalogSuggestion | null {
+  const parsed = CatalogItemSchema.safeParse(raw);
+  if (!parsed.success) return null;
   const o = parsed.data;
-
   const name = o.name.replace(/\s+/g, " ").trim().slice(0, MAX_NAME_LENGTH);
   if (!name) return null;
-
-  const formality = Math.min(5, Math.max(1, Math.round(o.formality))) as Formality;
-  const occasions = [...new Set(o.occasions)];
-  const kind = KINDS_FOR_CATEGORY[o.category].includes(o.kind) ? o.kind : undefined;
-
   return {
     name,
     category: o.category,
-    kind,
+    kind: KINDS_FOR_CATEGORY[o.category].includes(o.kind) ? o.kind : undefined,
     color: o.color,
     warmth: o.warmth,
-    formality,
-    // An empty list would fail form validation; let the user pick instead.
-    occasions,
+    formality: Math.min(5, Math.max(1, Math.round(o.formality))) as Formality,
+    occasions: [...new Set(o.occasions)],
     rainFriendly: o.rainFriendly,
+    box: normalizeBox(o.box, size),
   };
+}
+
+/**
+ * Validates the model output item by item: one bad item is dropped instead
+ * of discarding the whole photo. Returns an empty list when nothing usable
+ * was found, so the caller can tell the user no garment was recognized.
+ */
+export function normalizeCatalogOutput(raw: unknown, size: ImageSize): CatalogSuggestion[] {
+  if (typeof raw !== "object" || raw === null || !Array.isArray((raw as { items?: unknown }).items)) {
+    return [];
+  }
+  return (raw as { items: unknown[] }).items
+    .map((item) => normalizeItem(item, size))
+    .filter((item): item is CatalogSuggestion => item !== null)
+    .slice(0, MAX_ITEMS);
+}
+
+/** The item that best represents a single-garment photo: the largest box. */
+export function mainItem(items: CatalogSuggestion[]): CatalogSuggestion | undefined {
+  const area = (i: CatalogSuggestion) => (i.box ? i.box.width * i.box.height : 0);
+  return [...items].sort((a, b) => area(b) - area(a))[0];
 }

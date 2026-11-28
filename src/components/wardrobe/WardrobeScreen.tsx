@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudRain, Pencil, Plus, Trash2 } from "lucide-react";
+import { CloudRain, Pencil, Plus, ScanSearch, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { categoryLabels, colorLabels, copy, warmthLabels } from "@/copy/es-AR";
 import { COLORS } from "@/lib/recommendation/colors";
@@ -11,6 +11,7 @@ import { GarmentImage } from "../GarmentImage";
 import { StatusBadge } from "../StatusBadge";
 import { useToast } from "../Toast";
 import { GarmentForm } from "./GarmentForm";
+import { PhotoImportSheet } from "./PhotoImportSheet";
 
 type Filter = GarmentCategory | "all";
 type FormState = { open: false } | { open: true; garment: Garment | null; nonce: number };
@@ -48,6 +49,7 @@ export function WardrobeScreen() {
   const { source, garments } = useActiveWardrobe();
   const [filter, setFilter] = useState<Filter>("all");
   const [form, setForm] = useState<FormState>({ open: false });
+  const [importOpen, setImportOpen] = useState<number | null>(null);
 
   const openAdd = () => {
     wardrobeSourceStore.set("mine");
@@ -122,9 +124,14 @@ export function WardrobeScreen() {
         ))}
       </div>
 
-      <button type="button" className="btn btn-primary w-full" onClick={openAdd}>
-        <Plus className="size-4" /> {copy.wardrobe.add}
-      </button>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <button type="button" className="btn btn-primary w-full" onClick={openAdd}>
+          <Plus className="size-4" /> {copy.wardrobe.add}
+        </button>
+        <button type="button" className="btn btn-secondary w-full" onClick={() => setImportOpen(Date.now())}>
+          <ScanSearch className="size-4" /> {copy.photoImport.open}
+        </button>
+      </div>
 
       {visible.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-line p-8 text-center">
@@ -143,6 +150,8 @@ export function WardrobeScreen() {
           ))}
         </ul>
       )}
+
+      {importOpen !== null && <PhotoImportSheet key={importOpen} open onClose={() => setImportOpen(null)} />}
 
       {form.open && (
         <GarmentForm key={form.nonce} open garment={form.garment} onClose={() => setForm({ open: false })} />

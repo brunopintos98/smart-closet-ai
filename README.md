@@ -21,6 +21,7 @@ Proyecto de MBA (Product, Technology & Operations 4.0, UCEMA). Es una primera ve
 | Guardados | Conjuntos con fecha, ocasión y clima del día. Se pueden borrar. |
 | Borrar mis datos | Desde el perfil, borra prendas, fotos y conjuntos del navegador. |
 | Catalogar con IA (V2) | En el formulario de prenda, Claude Haiku 5.5 completa los datos a partir de la foto; el usuario revisa antes de guardar. Requiere configuración (ver abajo); si falta, el botón aparece como "Próximamente". |
+| Detectar prendas en una foto (V2) | Subís una foto con la ropa puesta (por ejemplo, frente al espejo) y la IA detecta cada prenda con un recorte aproximado. Elegís cuáles agregar. Misma configuración que "Catalogar con IA". |
 
 ### 🟡 Simulado
 | Función | Detalle |
@@ -62,8 +63,8 @@ flowchart LR
     UI <--> IDB
   end
   subgraph Vercel["Vercel (route handlers)"]
-    W["/api/weather<br/>timeout 4 s · cache 15 min"]
-    G["/api/geocode<br/>timeout 4 s · cache 24 h"]
+    W["/api/weather<br/>timeout 6 s · cache 15 min"]
+    G["/api/geocode<br/>timeout 6 s · cache 24 h"]
   end
   OM["Open-Meteo<br/>forecast + geocoding"]
   UI -- "lat/lon redondeadas" --> W --> OM
@@ -97,7 +98,7 @@ src/
 
 | Caso | Qué ve el usuario |
 |---|---|
-| Open-Meteo no responde o tarda (> 4 s) | "No pudimos traer el clima" + controles de temperatura y lluvia + Reintentar. |
+| Open-Meteo no responde o tarda (> 6 s) | Un reintento automático; si vuelve a fallar, "No pudimos traer el clima" + controles de temperatura y lluvia + Reintentar. |
 | Geolocalización rechazada o no disponible | Buenos Aires por defecto, con aviso y buscador de ciudades. |
 | Ciudad no encontrada | "No encontramos …. Probá con otro nombre o sumá el país". |
 | Guardarropa insuficiente | Lista de lo que falta + "Usar el guardarropa de muestra" / "Agregar prendas". |
@@ -165,7 +166,7 @@ La función queda **apagada** si falta alguna de estas variables. La app sigue f
 
 En Vercel: Project → Settings → Environment Variables, y volvé a desplegar. Para Redis, la integración de Upstash del Marketplace de Vercel carga las variables sola.
 
-**Protecciones contra abuso:** (1) tope de gasto con crédito prepago en Anthropic; (2) tope diario global reservado antes de cada llamada; (4) solo JPEG de hasta 600 KB y 1100 px, instrucciones fijas sin texto del usuario y respuesta acotada a 2048 tokens; (6) la key vive solo en el servidor. Costo estimado: ~US$ 0,0005 por foto (a confirmar con los logs `catalog: usage`).
+**Protecciones contra abuso:** (1) tope de gasto con crédito prepago en Anthropic; (2) tope diario global reservado antes de cada llamada; (4) solo JPEG de hasta 600 KB y 1100 px, instrucciones fijas sin texto del usuario y respuesta acotada a 3.000 tokens; (6) la key vive solo en el servidor. Costo estimado: ~US$ 0,0005 a 0,001 por foto, con un peor caso de ~US$ 0,0017 (a confirmar con los logs `catalog: usage`).
 
 ## Open-Meteo: términos de uso
 
@@ -177,7 +178,7 @@ Revisados el 22/11/2026 en https://open-meteo.com/en/terms y https://open-meteo.
 
 ## Privacidad
 
-No hay cuentas ni servidores con datos personales. Las prendas, fotos y conjuntos quedan solo en el navegador. **Excepción V2:** al tocar "Catalogar con IA", esa foto se envía a Anthropic a través de nuestro servidor, que no la guarda; la app lo avisa antes de enviarla. Al servidor llegan las coordenadas redondeadas a 2 decimales (~1 km), que se reenvían a Open-Meteo, y el nombre de la ciudad buscada. Ver `docs/decision-log.md`.
+No hay cuentas ni servidores con datos personales. Las prendas, fotos y conjuntos quedan solo en el navegador. **Excepción V2:** al tocar "Catalogar con IA" o "Detectar prendas", esa foto (con tu imagen, si aparecés) se envía a Anthropic a través de nuestro servidor, que no la guarda; la app lo avisa antes de enviarla. Los recortes de cada prenda se hacen en el dispositivo. Al servidor llegan las coordenadas redondeadas a 2 decimales (~1 km), que se reenvían a Open-Meteo, y el nombre de la ciudad buscada. Ver `docs/decision-log.md`.
 
 ## Documentación
 

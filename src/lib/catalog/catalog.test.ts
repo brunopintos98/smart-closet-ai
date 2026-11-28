@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isJpeg, readJpegSize } from "./jpeg";
 import { CATALOG_MAX_BYTES, validateCatalogImage } from "./limits";
-import { normalizeCatalogOutput } from "./schema";
+import { mainItem, normalizeBox, normalizeCatalogOutput } from "./schema";
 
 /** Smallest JPEG-like header with an SOF0 frame of the given size. */
 function fakeJpeg(width: number, height: number, padTo = 0): Uint8Array {
@@ -46,52 +46,76 @@ describe("validateCatalogImage", () => {
 });
 
 describe("normalizeCatalogOutput", () => {
-  const valid = {
-    isGarment: true,
-    name: "  Campera   de jean ",
-    category: "outerwear",
-    kind: "jacket",
-    color: "denim",
-    warmth: "medium",
+  const size = { width: 768, height: 1024 };
+  const item = {
+    name: "  Camisa   a cuadros ",
+    category: "top",
+    kind: "shirt",
+    color: "green",
+    warmth: "light",
     formality: 2,
-    occasions: ["casual", "casual", "office"],
-    rainFriendly: false,
+    occasions: ["casual", "casual", "dinner"],
+    rainFriendly: true,
+    box: { x1: 100, y1: 200, x2: 600, y2: 640 },
   };
+  const out = (...items: unknown[]) => normalizeCatalogOutput({ items }, size);
 
-  it("cleans the name and removes duplicate occasions", () => {
-    expect(normalizeCatalogOutput(valid)).toEqual({
-      name: "Campera de jean",
-      category: "outerwear",
-      kind: "jacket",
-      color: "denim",
-      warmth: "medium",
+  it("keeps every valid item, cleaning names and duplicate occasions", () => {
+    const [shirt, jeans] = out(item, { ...item, name: "Jean negro", category: "bottom", kind: "jeans", color: "black" });
+    expect(shirt).toEqual({
+      name: "Camisa a cuadros",
+      category: "top",
+      kind: "shirt",
+      color: "green",
+      warmth: "light",
       formality: 2,
-      occasions: ["casual", "office"],
-      rainFriendly: false,
+      occasions: ["casual", "dinner"],
+      rainFriendly: true,
+      box: { x: 100, y: 200, width: 500, height: 440 },
     });
+    expect(jeans.name).toBe("Jean negro");
   });
 
-  it("clamps formality to 1-5", () => {
-    expect(normalizeCatalogOutput({ ...valid, formality: 9 })?.formality).toBe(5);
-    expect(normalizeCatalogOutput({ ...valid, formality: -3 })?.formality).toBe(1);
+  it("drops only the invalid items", () => {
+    const result = out(item, { ...item, color: "fucsia" }, { ...item, name: "   " }, null);
+    expect(result).toHaveLength(1);
   });
 
-  it("drops a kind that does not match the category", () => {
-    expect(normalizeCatalogOutput({ ...valid, category: "footwear", kind: "dress" })?.kind).toBeUndefined();
+  it("returns an empty list when nothing is usable", () => {
+    expect(out()).toEqual([]);
+    expect(normalizeCatalogOutput(null, size)).toEqual([]);
+    expect(normalizeCatalogOutput({ items: "nope" }, size)).toEqual([]);
   });
 
-  it("returns null when the photo is not a garment", () => {
-    expect(normalizeCatalogOutput({ ...valid, isGarment: false })).toBeNull();
+  it("caps the number of items", () => {
+    expect(out(...Array.from({ length: 12 }, () => item))).toHaveLength(8);
   });
 
-  it("returns null for invalid enums, missing fields or an empty name", () => {
-    expect(normalizeCatalogOutput({ ...valid, color: "fucsia" })).toBeNull();
-    expect(normalizeCatalogOutput({ name: "x" })).toBeNull();
-    expect(normalizeCatalogOutput({ ...valid, name: "   " })).toBeNull();
-    expect(normalizeCatalogOutput(null)).toBeNull();
+  it("clamps formality and drops a kind that does not match the category", () => {
+    expect(out({ ...item, formality: 9 })[0].formality).toBe(5);
+    expect(out({ ...item, category: "footwear", kind: "dress" })[0].kind).toBeUndefined();
+  });
+});
+
+describe("normalizeBox", () => {
+  const size = { width: 768, height: 1024 };
+
+  it("clamps to the image and fixes swapped corners", () => {
+    expect(normalizeBox({ x1: 800, y1: 1100, x2: -20, y2: 900 }, size)).toEqual({ x: 0, y: 900, width: 768, height: 124 });
   });
 
-  it("truncates very long names", () => {
-    expect(normalizeCatalogOutput({ ...valid, name: "a".repeat(200) })?.name).toHaveLength(60);
+  it("discards tiny or non-finite boxes", () => {
+    expect(normalizeBox({ x1: 10, y1: 10, x2: 20, y2: 300 }, size)).toBeUndefined();
+    expect(normalizeBox({ x1: Number.NaN, y1: 0, x2: 100, y2: 100 }, size)).toBeUndefined();
+  });
+});
+
+describe("mainItem", () => {
+  it("picks the item with the largest box", () => {
+    const base = normalizeCatalogOutput({ items: [] }, { width: 1, height: 1 });
+    expect(mainItem(base)).toBeUndefined();
+    const small = { name: "a", box: { x: 0, y: 0, width: 50, height: 50 } } as Parameters<typeof mainItem>[0][number];
+    const big = { name: "b", box: { x: 0, y: 0, width: 300, height: 300 } } as Parameters<typeof mainItem>[0][number];
+    expect(mainItem([small, big])?.name).toBe("b");
   });
 });

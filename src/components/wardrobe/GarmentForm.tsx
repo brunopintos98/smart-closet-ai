@@ -7,7 +7,7 @@ import { compressImage, ImageProcessingError } from "@/lib/image/compress";
 import { COLORS } from "@/lib/recommendation/colors";
 import { deletePhoto, loadPhoto, savePhoto } from "@/lib/storage/photos";
 import { fetchCatalogEnabled, requestCatalog } from "@/lib/catalog/client";
-import type { CatalogSuggestion } from "@/lib/catalog/schema";
+import { mainItem, type CatalogSuggestion } from "@/lib/catalog/schema";
 import { garmentsStore, newId } from "@/lib/store/appStore";
 import {
   COLOR_IDS,
@@ -144,7 +144,7 @@ export function GarmentForm({
   const previewUrl = photo?.url ?? existingUrl;
   const hasPhoto = Boolean(photo || (!removePhoto && garment?.photoId));
 
-  const applySuggestion = (s: CatalogSuggestion) =>
+  const applySuggestion = (s: Omit<CatalogSuggestion, "box">) =>
     setDraft((d) => ({
       ...d,
       ...s,
@@ -161,11 +161,18 @@ export function GarmentForm({
     }
     setAi({ busy: true, message: copy.garmentForm.aiWorking });
     const result = await requestCatalog(blob);
-    if (result.ok) {
-      applySuggestion(result.suggestion);
+    const main = result.ok ? mainItem(result.items) : undefined;
+    if (result.ok && main) {
+      // The form edits one garment: use the most prominent one in the photo.
+      const { box: _box, ...fields } = main;
+      void _box;
+      applySuggestion(fields);
       setErrors({});
-      setAi({ busy: false, message: copy.garmentForm.aiDone });
-    } else {
+      setAi({
+        busy: false,
+        message: result.items.length > 1 ? copy.garmentForm.aiMultiple(result.items.length) : copy.garmentForm.aiDone,
+      });
+    } else if (!result.ok) {
       setAi({ busy: false, error: true, message: copy.garmentForm.aiErrors[result.code] });
     }
   };

@@ -83,3 +83,15 @@ Formato: fecha · decisión · motivo · alternativas descartadas.
 ### 16. Contador diario con Upstash Redis
 - **Decisión:** `@upstash/redis` (REST), con las variables `UPSTASH_REDIS_REST_*` o las `KV_REST_API_*` que carga la integración de Vercel.
 - **Motivo:** las funciones de Vercel corren en varias instancias sin memoria compartida, así que un contador en memoria no sirve como tope real. Upstash funciona por HTTP (no necesita conexiones persistentes) y tiene plan gratis.
+
+### 17. Detectar varias prendas en una foto (28/11/2026)
+- **Decisión:** el mismo endpoint `/api/catalog` devuelve una lista de prendas (hasta 8), cada una con su recuadro en píxeles. Hay una pantalla nueva, "Detectar prendas en una foto", donde el usuario revisa nombre y categoría, elige cuáles agregar y se guardan con un recorte de la foto como imagen. El formulario de una prenda usa la de mayor tamaño y avisa si había más.
+- **Motivo:** la prueba real mostró que el caso de uso natural es una foto con la ropa puesta (por ejemplo, frente al espejo). La versión anterior rechazaba fotos con personas por una instrucción del prompt.
+- **Recortes:** se hacen en el dispositivo, con un margen de 8 %, sobre la misma imagen comprimida que vio el modelo. Para fotos de hasta 1024 px, la documentación de Anthropic sobre coordenadas indica que la imagen no se redimensiona, así que los píxeles coinciden. Los recuadros son aproximados; si uno es inválido o muy chico, se usa el dibujo de la prenda.
+- **Validación:** cada prenda se valida por separado, así una mala no descarta toda la foto.
+- **Costo:** sigue siendo una llamada por foto; `max_tokens` pasa de 2.048 a 3.000. Peor caso por llamada con Haiku 5.5: ~US$ 0,0017. Con el tope por defecto de 300 por día, el máximo diario sube a ~US$ 0,51 (antes ~0,35). El consumo real se ve en los logs `catalog: usage`, que ahora también registran cuántas prendas se encontraron.
+- **Privacidad:** la foto puede incluir la cara del usuario. El aviso antes de enviar lo dice explícitamente. Las instrucciones le piden al modelo describir solo la ropa y nunca identificar a la persona.
+
+### 18. Reintento automático del clima (28/11/2026)
+- **Decisión:** el cliente reintenta una vez, a los 1,5 s, si `/api/weather` falla. El timeout hacia Open-Meteo pasa de 4 a 6 s.
+- **Motivo:** en la preview de Vercel el clima falló una vez y, al rato, el mismo endpoint respondió bien. La causa exacta no quedó registrada; lo más probable es un rechazo o una demora momentánea de Open-Meteo hacia IPs compartidas. Si los dos intentos fallan, sigue el fallback manual.

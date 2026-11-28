@@ -290,7 +290,9 @@ export const copy = {
     aiNote: "La IA no está activada en esta versión de la app. Completá los datos a mano.",
     aiChecking: "Revisando si la IA está disponible…",
     aiConsent:
-      "Al tocar el botón, la foto se envía a Anthropic (el proveedor de IA) para analizarla. Nosotros no la guardamos en el servidor.",
+      "Al tocar el botón, la foto se envía a Anthropic (el proveedor de IA) para analizarla. Si aparecés en la foto, también se envía tu imagen; la IA solo describe la ropa y no identifica personas. Nosotros no la guardamos en el servidor.",
+    aiMultiple: (n: number) =>
+      `Encontramos ${n} prendas en la foto y completamos la principal. Para cargarlas todas juntas, usá "Detectar prendas en una foto" en el Guardarropa.`,
     aiNeedsPhoto: "Primero sacá o elegí una foto.",
     aiWorking: "Analizando la foto…",
     aiDone: "Completamos los datos con IA. Revisalos antes de guardar.",
@@ -299,7 +301,7 @@ export const copy = {
       badImage: "No pudimos leer esa foto. Probá con otra o completá los datos a mano.",
       tooLarge: "La foto es demasiado grande para analizarla. Probá con otra.",
       dailyLimit: "Llegamos al límite de fotos analizadas por hoy. Completá los datos a mano o probá mañana.",
-      notGarment: "No reconocimos una prenda en la foto. Probá con una foto de una sola prenda, con buena luz.",
+      notGarment: "No reconocimos ropa en la foto. Probá con otra foto, con buena luz y la ropa bien a la vista.",
       unavailable: "No pudimos analizar la foto ahora. Completá los datos a mano o probá de nuevo.",
     },
     name: "Nombre",
@@ -318,6 +320,28 @@ export const copy = {
     save: "Guardar prenda",
     saved: "Prenda guardada.",
     updated: "Cambios guardados.",
+  },
+
+  photoImport: {
+    open: "Detectar prendas en una foto",
+    title: "Detectar prendas en una foto",
+    intro:
+      "Subí una foto con la ropa puesta (por ejemplo, frente al espejo) o con varias prendas a la vista. La IA detecta cada prenda y vos elegís cuáles agregar.",
+    pick: "Sacar o elegir foto",
+    change: "Cambiar foto",
+    detect: "Detectar prendas",
+    detecting: "Buscando prendas en la foto…",
+    consent:
+      "Al tocar \"Detectar prendas\", la foto se envía a Anthropic (el proveedor de IA) para analizarla. Si aparecés en la foto, también se envía tu imagen; la IA solo describe la ropa y no identifica personas. Nosotros no la guardamos en el servidor.",
+    found: (n: number) => (n === 1 ? "Encontramos 1 prenda." : `Encontramos ${n} prendas.`),
+    review: "Revisá el nombre y la categoría. El resto lo podés cambiar después desde Editar.",
+    include: (name: string) => `Incluir ${name}`,
+    name: "Nombre",
+    category: "Categoría",
+    add: (n: number) => (n === 1 ? "Agregar 1 prenda" : `Agregar ${n} prendas`),
+    adding: "Guardando…",
+    added: (n: number) => (n === 1 ? "Agregamos 1 prenda a tu ropa." : `Agregamos ${n} prendas a tu ropa.`),
+    noPhotoThumb: "Sin recorte: usamos un dibujo de la prenda.",
   },
 
   saved: {
@@ -373,7 +397,7 @@ export const copy = {
     },
     privacyTitle: "Tus datos",
     privacy:
-      "No hay cuentas ni servidores con tus datos: tus prendas, fotos y conjuntos quedan solo en este navegador. Para el clima enviamos tu ubicación aproximada (redondeada a ~1 km) a Open-Meteo a través de nuestro servidor. Si usás \"Catalogar con IA\", esa foto se envía a Anthropic para analizarla; nuestro servidor no la guarda.",
+      "No hay cuentas ni servidores con tus datos: tus prendas, fotos y conjuntos quedan solo en este navegador. Para el clima enviamos tu ubicación aproximada (redondeada a ~1 km) a Open-Meteo a través de nuestro servidor. Si usás \"Catalogar con IA\" o \"Detectar prendas en una foto\", esa foto (con tu imagen, si aparecés) se envía a Anthropic para analizarla; nuestro servidor no la guarda. Los recortes de cada prenda se hacen en tu dispositivo.",
     back: "Volver",
     capabilities: [
       { status: "working", name: "Clima del día", detail: "Pronóstico de Open-Meteo según tu ubicación o la ciudad que elijas, con cache de 15 minutos." },
@@ -387,6 +411,7 @@ export const copy = {
       { status: "simulated", name: "Chat \"Contame a dónde vas\"", detail: "Solo detecta palabras clave para elegir la ocasión. No hay IA conversacional." },
       { status: "simulated", name: "Prendas de muestra", detail: "Ilustraciones generadas por tipo de prenda y color, no fotos reales." },
       { status: "working", name: "Catalogar con IA", detail: "Claude Haiku 5.5 completa nombre, categoría, color, abrigo, formalidad, ocasiones y lluvia a partir de la foto. Vos revisás antes de guardar. Tiene un límite diario de fotos para controlar el costo." },
+      { status: "working", name: "Detectar prendas en una foto", detail: "Subís una foto con la ropa puesta (por ejemplo, frente al espejo) y la IA detecta cada prenda, con un recorte aproximado de cada una. Elegís cuáles agregar." },
       { status: "comingSoon", name: "Recomendación con IA", detail: "Un modelo de lenguaje con respaldo en el motor de reglas actual." },
       { status: "comingSoon", name: "Asistente de compras", detail: "Sugerencias por talle, color y presupuesto." },
       { status: "comingSoon", name: "Avatar con tus medidas", detail: "Probar conjuntos sobre un avatar." },

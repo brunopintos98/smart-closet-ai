@@ -1,7 +1,7 @@
 import { connection, type NextRequest } from "next/server";
 import { readJpegSize } from "@/lib/catalog/jpeg";
 import { CATALOG_MAX_BYTES, type CatalogErrorCode, validateCatalogImage } from "@/lib/catalog/limits";
-import { catalogGarment, isAnthropicConfigured } from "@/lib/server/catalogService";
+import { catalogGarments, isAnthropicConfigured } from "@/lib/server/catalogService";
 import { dailyLimit, QuotaUnavailableError, quotaBackend, reserveDailySlot } from "@/lib/server/dailyQuota";
 
 export const maxDuration = 30;
@@ -39,7 +39,8 @@ export async function POST(request: NextRequest) {
 
   const bytes = new Uint8Array(await request.arrayBuffer());
   const invalid = validateCatalogImage(bytes, readJpegSize);
-  if (invalid) return fail(invalid);
+  const size = readJpegSize(bytes);
+  if (invalid || !size) return fail(invalid ?? "badImage");
 
   // Protection 2: global daily cap, reserved before the paid call.
   try {
@@ -50,7 +51,7 @@ export async function POST(request: NextRequest) {
     throw error;
   }
 
-  const result = await catalogGarment(bytes);
+  const result = await catalogGarments(bytes, size);
   if (!result.ok) return fail(result.reason);
-  return Response.json({ suggestion: result.suggestion }, { headers: { "cache-control": "no-store" } });
+  return Response.json({ items: result.items }, { headers: { "cache-control": "no-store" } });
 }

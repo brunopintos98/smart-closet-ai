@@ -11,3 +11,25 @@ describe("fitWithin", () => {
     expect(fitWithin(600, 400)).toEqual({ width: 600, height: 400 });
   });
 });
+
+import { expandBox } from "./crop";
+
+describe("expandBox", () => {
+  it("adds a margin on every side", () => {
+    expect(expandBox({ x: 100, y: 100, width: 200, height: 100 }, { width: 1000, height: 1000 }, 0.1)).toEqual({
+      x: 80,
+      y: 90,
+      width: 240,
+      height: 120,
+    });
+  });
+
+  it("never leaves the image", () => {
+    expect(expandBox({ x: 0, y: 950, width: 500, height: 50 }, { width: 500, height: 1000 })).toEqual({
+      x: 0,
+      y: 946,
+      width: 500,
+      height: 54,
+    });
+  });
+});
