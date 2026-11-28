@@ -123,6 +123,11 @@ export function warmthRule(p: OutfitPieces, w: WeatherSnapshot): RuleResult {
 
   let outerScore = 1;
   const required = requiredOuterwearWarmth(w);
+  if (required === null && p.outerwear) {
+    // Optional layer (only offered to the AI engine): allowed, but ranked
+    // after outfits without it, and lower still on a hot afternoon.
+    outerScore = w.afternoon.temperature >= HOT_AFTERNOON_FROM ? 0.4 : 0.8;
+  }
   if (required !== null) {
     if (!p.outerwear) {
       outerScore = 0;

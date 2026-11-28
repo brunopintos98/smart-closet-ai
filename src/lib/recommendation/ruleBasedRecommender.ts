@@ -154,7 +154,11 @@ export function recommendOutfits(input: RecommendationInput): RecommendationResu
   // If outerwear is needed but none fits the occasion, we still recommend
   // without it and the warmth rule reports the gap.
   const outerOptions: (Garment | undefined)[] =
-    needsOuterwear && outerwear.length > 0 ? outerwear : [undefined];
+    needsOuterwear && outerwear.length > 0
+      ? outerwear
+      : input.optionalOuterwear
+        ? [undefined, ...outerwear]
+        : [undefined];
 
   const outfits: ScoredOutfit[] = [];
   for (const base of bases) {
@@ -165,7 +169,7 @@ export function recommendOutfits(input: RecommendationInput): RecommendationResu
           input,
           c.footwear,
         );
-        if (!needsOuterwear && c.outerwear.length > 0) {
+        if (!needsOuterwear && c.outerwear.length > 0 && !outer) {
           const skipped: Reason = {
             code: "skippedOuterwearWarm",
             temperature: weather.morning.temperature,
@@ -190,6 +194,7 @@ export function recommendOutfits(input: RecommendationInput): RecommendationResu
     status: "ok",
     outfits,
     bestEffort: outfits[0].violations.length > 0,
+    engine: "rules",
   };
 }
 

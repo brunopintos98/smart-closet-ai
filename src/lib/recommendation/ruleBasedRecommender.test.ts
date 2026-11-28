@@ -96,6 +96,28 @@ describe("temperature", () => {
     expect(best.reasons.map((x) => x.code)).toContain("skippedOuterwearWarm");
   });
 
+  it("adds optional outerwear variants only when asked", () => {
+    const warm = weather({ morning: 22, afternoon: 28 });
+    const plain = okResult(input({ occasion: "dinner", weather: warm }));
+    expect(plain.outfits.some((o) => o.pieces.outerwear)).toBe(false);
+    const withOptional = okResult(input({ occasion: "dinner", weather: warm, optionalOuterwear: true }));
+    expect(withOptional.outfits.some((o) => o.pieces.outerwear)).toBe(true);
+    expect(withOptional.outfits.some((o) => !o.pieces.outerwear)).toBe(true);
+    const withCoat = withOptional.outfits.find((o) => o.pieces.outerwear)!;
+    expect(withCoat.reasons.map((r) => r.code)).not.toContain("skippedOuterwearWarm");
+  });
+
+  it("ranks optional outerwear after outfits without it", () => {
+    for (const w of [weather({ morning: 22, afternoon: 28 }), weather({ morning: 18, afternoon: 21 })]) {
+      const r = okResult(input({ occasion: "dinner", weather: w, optionalOuterwear: true }));
+      expect(r.outfits[0].pieces.outerwear).toBeUndefined();
+      const firstWithCoat = r.outfits.findIndex((o) => o.pieces.outerwear);
+      const lastWithout = r.outfits.map((o) => !o.pieces.outerwear).lastIndexOf(true);
+      expect(firstWithCoat).toBeGreaterThan(0);
+      expect(lastWithout).toBeGreaterThan(-1);
+    }
+  });
+
   it("flags a missing coat when it is cold and no outerwear fits", () => {
     const garments = [
       garment({ category: "top" }),

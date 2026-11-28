@@ -10,7 +10,21 @@ export interface RecommendationInput {
   recentOutfits: RecentOutfit[];
   /** Injected for deterministic tests. */
   now: Date;
+  /**
+   * Free text from the "Contame a dónde vas" box. The rules ignore it; the
+   * AI engine reads it as context (never as instructions).
+   */
+  note?: string;
+  /**
+   * Also build variants with outerwear when the weather does not require it,
+   * so an AI engine can pick one if the note asks for it ("puede refrescar").
+   */
+  optionalOuterwear?: boolean;
 }
+
+export type RecommendationEngine = "rules" | "ai";
+/** Why an AI engine answered with the rules instead. */
+export type AiFallbackReason = "disabled" | "dailyLimit" | "unavailable";
 
 export type RecommendationResult =
   | {
@@ -19,6 +33,9 @@ export type RecommendationResult =
       outfits: ScoredOutfit[];
       /** True when not even the best outfit meets every rule. */
       bestEffort: boolean;
+      /** Which engine ranked and explained the outfits. */
+      engine: RecommendationEngine;
+      fallbackReason?: AiFallbackReason;
     }
   | {
       status: "insufficient";
@@ -30,10 +47,11 @@ export type RecommendationResult =
 /**
  * Extension point between the UI and the recommendation engine.
  *
- * V1: RuleBasedRecommender (pure, deterministic, offline).
- * V2: an LlmRecommender will implement this same interface and fall back to
- * the rule-based one on error, timeout or invalid output. The UI only depends
- * on this interface, so swapping engines does not touch components.
+ * RuleBasedRecommender: pure, deterministic, offline (V1).
+ * LlmRecommender: asks /api/recommend, where the rules build candidates and
+ * Claude picks and explains; falls back to the rules on any error (V2).
+ * The UI only depends on this interface, so swapping engines does not touch
+ * components.
  * The method is async on purpose so a network-backed engine fits as is.
  */
 export interface OutfitRecommender {
