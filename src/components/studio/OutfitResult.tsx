@@ -70,7 +70,7 @@ export function OutfitResult({
       </ul>
 
       {outfit.violations.length > 0 && (
-        <div className="rounded-2xl bg-status-simulated-bg p-4 text-sm text-status-simulated" role="status">
+        <div className="rounded-2xl bg-warning-bg p-4 text-sm text-warning" role="status">
           <p className="flex items-center gap-2 font-medium">
             <TriangleAlert className="size-4" /> {copy.studio.bestEffortTitle}
           </p>

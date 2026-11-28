@@ -153,7 +153,6 @@ export const copy = {
 
   status: {
     working: "Funciona",
-    simulated: "Simulado",
     comingSoon: "Próximamente",
   },
 
@@ -231,9 +230,10 @@ export const copy = {
       unavailable: "La IA no respondió. Este conjunto lo armaron las reglas.",
     },
     optionCounter: (n: number, total: number) => `Opción ${n} de ${total}`,
-    usingSample: "Estás usando el guardarropa de muestra.",
-    usingMine: "Estás usando tu ropa.",
-    switchWardrobe: "Cambiar",
+    emptyWardrobe: {
+      title: "Primero cargá tu ropa",
+      body: "Para armarte conjuntos necesitamos al menos una parte de arriba, una de abajo y un calzado. Lo más rápido: sacate una foto frente al espejo y la IA detecta cada prenda.",
+    },
     pieceLabels: {
       top: "Arriba",
       bottom: "Abajo",
@@ -247,14 +247,12 @@ export const copy = {
       send: "Entendido",
       detected: (occasion: string, keyword: string) =>
         `Entendimos "${keyword}": elegimos ${occasion}.`,
-      notDetected:
-        "No te entendimos. Por ahora solo reconocemos palabras como oficina, cena, gym o casamiento. Elegí la ocasión abajo.",
-      notice:
-        "Por ahora solo detectamos palabras clave. El asistente conversacional con IA llega pronto.",
+      notDetected: "No reconocimos la ocasión. Elegila abajo.",
       aiHint: "Contá el plan con tus palabras: a dónde vas, con quién, si vas a estar afuera. La IA lo tiene en cuenta al elegir.",
       aiDetected: (occasion: string, keyword: string) =>
         `Entendimos "${keyword}": elegimos ${occasion}. El resto lo tenemos en cuenta al armar el conjunto.`,
       aiNoKeyword: "Lo tenemos en cuenta al armar el conjunto. Revisá que la ocasión de abajo sea la correcta.",
+      aiUnavailable: "La IA no está disponible en este momento. Elegí la ocasión abajo y armamos el conjunto con las reglas.",
     },
   },
 
@@ -264,23 +262,19 @@ export const copy = {
     missingItem: (category: string) => `${category} apta para esta ocasión`,
     missingFootwear: "Calzado apto para esta ocasión",
     hint: "También podés tener una prenda entera (como un vestido) en lugar de arriba y abajo.",
-    useSample: "Usar el guardarropa de muestra",
     addGarment: "Agregar prendas",
   },
 
   wardrobe: {
     eyebrow: "Guardarropa",
     title: "Tu ropa",
-    sourceSample: "De muestra",
     sourceMine: "Mi ropa",
-    sampleNote: "Un guardarropa de ejemplo para probar la app. Las ilustraciones no son fotos reales.",
     all: "Todo",
     add: "Agregar prenda",
     empty: "Todavía no cargaste prendas.",
     emptyHint: "Agregá al menos una parte de arriba, una de abajo y un calzado para recibir conjuntos.",
     emptyFiltered: "No hay prendas en esta categoría.",
     count: (n: number) => (n === 1 ? "1 prenda" : `${n} prendas`),
-    sampleReadOnly: "Las prendas de muestra no se pueden editar. Pasá a \"Mi ropa\" para cargar las tuyas.",
     deleteConfirm: (name: string) => `¿Borrar "${name}"? No se puede deshacer.`,
     deleted: "Prenda borrada.",
     rainFriendly: "Apta para lluvia",
@@ -299,7 +293,7 @@ export const copy = {
     photoNotImage: "Ese archivo no es una imagen. Probá con una foto JPG o PNG.",
     photoUnreadable: "No pudimos leer esa foto. Probá con otra (JPG o PNG).",
     aiButton: "Catalogar con IA",
-    aiNote: "La IA no está activada en esta versión de la app. Completá los datos a mano.",
+    aiNote: "La IA no está disponible en este momento. Completá los datos a mano.",
     aiChecking: "Revisando si la IA está disponible…",
     aiConsent:
       "Al tocar el botón, la foto se envía a Anthropic (el proveedor de IA) para analizarla. Si aparecés en la foto, también se envía tu imagen; la IA solo describe la ropa y no identifica personas. Nosotros no la guardamos en el servidor.",
@@ -398,14 +392,13 @@ export const copy = {
 
   about: {
     eyebrow: "Sobre este prototipo",
-    title: "Qué funciona, qué está simulado y qué viene",
+    title: "Qué funciona y qué viene",
     intro:
       "Smart Closet AI V1 es un prototipo de un proyecto de MBA (Product, Technology & Operations 4.0, UCEMA). Cada función está etiquetada con su estado.",
     legendTitle: "Cómo leer las etiquetas",
     noLabel: "Sin etiqueta",
     legend: {
       working: "Funciona de verdad con tus datos. En la app no lleva etiqueta: es lo normal.",
-      simulated: "Se ve como la versión final, pero por dentro es una versión simple.",
       comingSoon: "Es una idea visible para mostrar hacia dónde va el producto. No hace nada todavía.",
     },
     privacyTitle: "Tus datos",
@@ -420,10 +413,9 @@ export const copy = {
       { status: "working", name: "Recomendación con IA", detail: "Las reglas arman los mejores 15 conjuntos y Claude Haiku 5.5 elige los 3 mejores según lo que contaste, con una explicación en tus palabras. Si la IA falla o se llega al tope diario, deciden las reglas y la app lo avisa." },
       { status: "working", name: "Explicación del conjunto", detail: "Cada sugerencia dice por qué se eligió y qué regla no se cumplió, si hay alguna." },
       { status: "working", name: "Probá otra", detail: "Muestra la siguiente mejor opción sin repetir." },
-      { status: "working", name: "Guardarropa", detail: "Guardarropa de muestra y carga de tu ropa con foto, filtros, edición y borrado." },
+      { status: "working", name: "Guardarropa", detail: "Carga de tu ropa con foto (a mano o detectada con IA), filtros, edición y borrado." },
       { status: "working", name: "Conjuntos guardados", detail: "Con fecha, ocasión y clima del día. Se pueden borrar." },
-      { status: "working", name: "Chat \"Contame a dónde vas\"", detail: "Con IA activada, Claude Haiku 5.5 lee lo que escribís y lo usa para elegir entre los conjuntos que arman las reglas. Además detecta palabras clave para preseleccionar la ocasión. Sin IA, queda como simulado: solo palabras clave." },
-      { status: "simulated", name: "Prendas de muestra", detail: "Ilustraciones generadas por tipo de prenda y color, no fotos reales." },
+      { status: "working", name: "Chat \"Contame a dónde vas\"", detail: "Con IA activada, Claude Haiku 5.5 lee lo que escribís y lo usa para elegir entre los conjuntos que arman las reglas. Además detecta palabras clave para preseleccionar la ocasión." },
       { status: "working", name: "Catalogar con IA", detail: "Claude Haiku 5.5 completa nombre, categoría, color, abrigo, formalidad, ocasiones y lluvia a partir de la foto. Vos revisás antes de guardar. Tiene un límite diario de fotos para controlar el costo." },
       { status: "working", name: "Detectar prendas en una foto", detail: "Subís una foto con la ropa puesta (por ejemplo, frente al espejo) y la IA detecta cada prenda, con un recorte aproximado de cada una. Elegís cuáles agregar." },
 
@@ -436,6 +428,6 @@ export const copy = {
 
   footer: {
     about: "Sobre este prototipo",
-    project: "Prototipo V1 · MBA UCEMA",
+    project: "Prototipo · MBA UCEMA",
   },
 };

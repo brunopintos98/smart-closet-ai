@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SAMPLE_WARDROBE } from "@/lib/wardrobe/sampleWardrobe";
+import { TEST_WARDROBE } from "@/lib/recommendation/testWardrobe";
 import { recommendOutfits } from "../ruleBasedRecommender";
 import { weather } from "../testUtils";
 import type { RecommendationInput } from "../types";
@@ -8,7 +8,7 @@ import { fromRecommendRequest, MAX_NOTE_LENGTH, RecommendRequestSchema, toRecomm
 
 const NOW = new Date("2026-11-28T12:00:00Z");
 const input: RecommendationInput = {
-  garments: SAMPLE_WARDROBE,
+  garments: TEST_WARDROBE,
   occasion: "dinner",
   weather: weather({ morning: 12, afternoon: 18, rain: 60 }),
   recentOutfits: [],
@@ -24,13 +24,13 @@ function ranked() {
 
 describe("recommend request", () => {
   it("round-trips through the wire format without photos or dates", () => {
-    const body = toRecommendRequest({ ...input, garments: [{ ...SAMPLE_WARDROBE[0], photoId: "secret-photo" }] });
+    const body = toRecommendRequest({ ...input, garments: [{ ...TEST_WARDROBE[0], photoId: "secret-photo" }] });
     expect(JSON.stringify(body)).not.toContain("secret-photo");
     expect(body.note).toBe("Cena con amigos en una terraza");
     const parsed = RecommendRequestSchema.parse(JSON.parse(JSON.stringify(body)));
     const back = fromRecommendRequest(parsed, NOW);
     expect(back.optionalOuterwear).toBe(true);
-    expect(back.garments[0].name).toBe(SAMPLE_WARDROBE[0].name);
+    expect(back.garments[0].name).toBe(TEST_WARDROBE[0].name);
   });
 
   it("does not widen the pool without a note", () => {

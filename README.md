@@ -2,13 +2,13 @@
 
 Asistente de estilo que te ayuda a decidir **qué ponerte hoy con la ropa que ya tenés**, según la ocasión y el clima del día.
 
-Proyecto de MBA (Product, Technology & Operations 4.0, UCEMA). Es una primera versión: algunas cosas funcionan de verdad, otras están simuladas y otras aparecen como "Próximamente". Dentro de la app se marca lo simulado y lo que todavía no existe ("Próximamente"); lo que funciona no lleva etiqueta. La página **Sobre este prototipo** (`/about`) tiene la lista completa.
+Proyecto de MBA (Product, Technology & Operations 4.0, UCEMA). Es un prototipo: lo que se ve funciona de verdad, salvo lo marcado como "Próximamente". Dentro de la app se marca lo simulado y lo que todavía no existe ("Próximamente"); lo que funciona no lleva etiqueta. La página **Sobre este prototipo** (`/about`) tiene la lista completa.
 
 **Usuario objetivo:** alguien que a la mañana, antes de salir, pierde tiempo eligiendo qué ponerse y termina usando siempre lo mismo.
 
 ## Estado de cada función
 
-En las pantallas, lo que funciona no lleva etiqueta (es lo normal). Solo se marca lo **Simulado** y lo **Próximamente**. La página `/about` lista todo, con su estado.
+En las pantallas, lo que funciona no lleva etiqueta (es lo normal). Solo se marca lo **Próximamente**. La página `/about` lista todo, con su estado.
 
 ### ✅ Funciona
 | Función | Detalle |
@@ -19,19 +19,13 @@ En las pantallas, lo que funciona no lleva etiqueta (es lo normal). Solo se marc
 | Armame un conjunto | Motor de reglas: arriba + abajo + calzado (o prenda entera + calzado), y abrigo si hace frío o llueve. |
 | Por qué este conjunto | Motivos en lenguaje simple ("Sumamos blazer azul marino porque a las 9 h hacen 11 °C"). Si ningún conjunto cumple todas las reglas, muestra el mejor posible y aclara qué regla no se cumple. |
 | Probá otra | Siguiente mejor opción, sin repetir y cambiando al menos dos prendas cuando se puede. |
-| Guardarropa | Toggle "De muestra" (13 prendas) / "Mi ropa", filtros por categoría, alta con foto (cámara o galería), edición y borrado. |
+| Guardarropa | Tu ropa: alta con foto (cámara o galería, a mano o detectada con IA), filtros por categoría, edición y borrado. Arranca vacío: no hay guardarropa de muestra. |
 | Guardados | Conjuntos con fecha, ocasión y clima del día. Se pueden borrar. |
 | Borrar mis datos | Desde el perfil, borra prendas, fotos y conjuntos del navegador. |
-| Catalogar con IA (V2) | En el formulario de prenda, Claude Haiku 5.5 completa los datos a partir de la foto; el usuario revisa antes de guardar. Requiere configuración (ver abajo); si falta, el botón aparece como "Próximamente". |
+| Catalogar con IA (V2) | En el formulario de prenda, Claude Haiku 5.5 completa los datos a partir de la foto; el usuario revisa antes de guardar. Requiere configuración (ver abajo); si falta, la app muestra un mensaje y se completa a mano. |
 | Recomendación con IA (V2) | Las reglas arman los mejores 15 conjuntos y Claude Haiku 5.5 elige los 3 mejores, con una explicación en voseo, según lo que escribas en "Contame a dónde vas hoy". Si la IA falla o llega al tope diario, deciden las reglas y la app lo avisa. |
-| Chat "Contame a dónde vas hoy" (V2) | Con IA activa, el texto se usa como contexto para elegir el conjunto. Sin IA vuelve a ser simulado (solo palabras clave). |
+| Chat "Contame a dónde vas hoy" (V2) | El texto se usa como contexto para elegir el conjunto y las palabras clave preseleccionan la ocasión. Si la IA no está disponible, lo avisa y recomiendan las reglas. |
 | Detectar prendas en una foto (V2) | Subís una foto con la ropa puesta (por ejemplo, frente al espejo) y la IA detecta cada prenda con un recorte aproximado. Elegís cuáles agregar. Misma configuración que "Catalogar con IA". |
-
-### 🟡 Simulado
-| Función | Detalle |
-|---|---|
-| Chat "Contame a dónde vas hoy" (sin IA configurada) | Solo detecta palabras clave (oficina, cena, gym, casamiento, etc.) para elegir la ocasión. |
-| Prendas de muestra | Ilustraciones SVG propias, coloreadas según la prenda. No son fotos ni marcas reales. |
 
 ### 🟣 Próximamente (visible, no funcional)
 - Asistente de compras por talle, color y presupuesto (sección Compras; el botón "Avisame cuando esté" solo muestra un mensaje y no guarda nada).
@@ -50,7 +44,7 @@ Funciones puras en `src/lib/recommendation/`, detrás de la interfaz `OutfitReco
 | Colores | 20 % | Neutros con un acento suman; dos acentos de la misma gama o con contraste conocido, bien; colores que compiten o 3+ acentos, mal. |
 | Repetición | 15 % | Penaliza conjuntos guardados en los últimos 7 días. |
 
-Cada regla rota resta 15 puntos, así que los conjuntos que cumplen todo quedan primero. Solo se combinan prendas marcadas como aptas para la ocasión. Si falta una parte de arriba, de abajo o un calzado apto, la app explica qué falta y ofrece usar el guardarropa de muestra o agregar prendas.
+Cada regla rota resta 15 puntos, así que los conjuntos que cumplen todo quedan primero. Solo se combinan prendas marcadas como aptas para la ocasión. Si falta una parte de arriba, de abajo o un calzado apto, la app explica qué falta y ofrece detectar prendas en una foto o agregarlas a mano.
 
 ## Arquitectura
 
@@ -95,7 +89,6 @@ src/
 │   ├── storage/         # localStorage e IndexedDB con fallback en memoria
 │   ├── image/           # Compresión de fotos en el cliente
 │   ├── store/           # Estado persistente (useSyncExternalStore)
-│   └── wardrobe/        # Guardarropa de muestra
 └── types/          # Tipos de dominio
 ```
 
@@ -106,7 +99,7 @@ src/
 | Open-Meteo no responde o tarda (> 6 s) | Un reintento automático; si vuelve a fallar, "No pudimos traer el clima" + controles de temperatura y lluvia + Reintentar. |
 | Geolocalización rechazada o no disponible | Buenos Aires por defecto, con aviso y buscador de ciudades. |
 | Ciudad no encontrada | "No encontramos …. Probá con otro nombre o sumá el país". |
-| Guardarropa insuficiente | Lista de lo que falta + "Usar el guardarropa de muestra" / "Agregar prendas". |
+| Guardarropa vacío o insuficiente | Aviso en el Estudio + lista de lo que falta, con "Detectar prendas en una foto" / "Agregar prenda". |
 | Ningún conjunto cumple todas las reglas | Se muestra el mejor posible con la lista de reglas que no se cumplen. |
 | Foto muy grande | Se redimensiona a 1024 px y se recomprime a JPEG (≤ ~400 KB) en el dispositivo. Archivos que no son imagen se rechazan. |
 | localStorage / IndexedDB bloqueados | Aviso arriba de la página; la app sigue funcionando en memoria. |

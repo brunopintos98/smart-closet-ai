@@ -1,20 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, Plus, ScanSearch } from "lucide-react";
 import { categoryLabels, copy, occasionLabels } from "@/copy/es-AR";
 import type { GarmentCategory, Occasion } from "@/types/wardrobe";
 
 export function ColdStartNotice({
   occasion,
   missing,
-  canUseSample,
-  onUseSample,
 }: {
   occasion: Occasion;
   missing: GarmentCategory[];
-  canUseSample: boolean;
-  onUseSample: () => void;
 }) {
   return (
     <section role="alert" className="animate-rise rounded-3xl bg-accent-soft p-5">
@@ -33,13 +29,11 @@ export function ColdStartNotice({
         <p className="mt-2 text-xs text-muted">{copy.coldStart.hint}</p>
       )}
       <div className="mt-4 flex flex-wrap gap-2">
-        {canUseSample && (
-          <button type="button" className="btn btn-primary" onClick={onUseSample}>
-            {copy.coldStart.useSample}
-          </button>
-        )}
+        <Link href="/wardrobe?detect=1" className="btn btn-primary">
+          <ScanSearch className="size-4" /> {copy.photoImport.open}
+        </Link>
         <Link href="/wardrobe?add=1" className="btn btn-secondary">
-          {copy.coldStart.addGarment}
+          <Plus className="size-4" /> {copy.coldStart.addGarment}
         </Link>
       </div>
     </section>

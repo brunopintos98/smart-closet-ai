@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { OCCASIONS } from "@/types/wardrobe";
 import type { RecentOutfit, ScoredOutfit } from "@/types/outfit";
-import { SAMPLE_WARDROBE } from "@/lib/wardrobe/sampleWardrobe";
+import { TEST_WARDROBE } from "@/lib/recommendation/testWardrobe";
 import {
   pickNextOutfit,
   recommendOutfits,
@@ -15,7 +15,7 @@ const NOW = new Date("2026-11-22T12:00:00.000Z");
 
 function input(over: Partial<RecommendationInput> = {}): RecommendationInput {
   return {
-    garments: SAMPLE_WARDROBE,
+    garments: TEST_WARDROBE,
     occasion: "office",
     weather: weather(),
     recentOutfits: [],

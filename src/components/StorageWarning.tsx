@@ -23,8 +23,8 @@ export function StorageWarning() {
   const message = !state.local ? copy.storage.unavailable : copy.storage.photosUnavailable;
 
   return (
-    <div role="alert" className="border-b border-status-simulated/20 bg-status-simulated-bg">
-      <p className="mx-auto flex max-w-3xl items-start gap-2 px-4 py-2.5 text-sm text-status-simulated">
+    <div role="alert" className="border-b border-warning/20 bg-warning-bg">
+      <p className="mx-auto flex max-w-3xl items-start gap-2 px-4 py-2.5 text-sm text-warning">
         <TriangleAlert className="mt-0.5 size-4 shrink-0" />
         {message}
       </p>

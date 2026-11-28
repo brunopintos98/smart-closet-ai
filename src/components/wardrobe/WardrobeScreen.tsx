@@ -5,10 +5,9 @@ import { useEffect, useState } from "react";
 import { categoryLabels, colorLabels, copy, warmthLabels } from "@/copy/es-AR";
 import { COLORS } from "@/lib/recommendation/colors";
 import { deletePhoto } from "@/lib/storage/photos";
-import { garmentsStore, useActiveWardrobe, wardrobeSourceStore } from "@/lib/store/appStore";
+import { garmentsStore, useMyGarments } from "@/lib/store/appStore";
 import { GARMENT_CATEGORIES, type Garment, type GarmentCategory } from "@/types/wardrobe";
 import { GarmentImage } from "../GarmentImage";
-import { StatusBadge } from "../StatusBadge";
 import { useToast } from "../Toast";
 import { GarmentForm } from "./GarmentForm";
 import { PhotoImportSheet } from "./PhotoImportSheet";
@@ -46,21 +45,23 @@ function GarmentCard({ garment, onEdit, onDelete }: { garment: Garment; onEdit?:
 
 export function WardrobeScreen() {
   const toast = useToast();
-  const { source, garments } = useActiveWardrobe();
+  const garments = useMyGarments();
   const [filter, setFilter] = useState<Filter>("all");
   const [form, setForm] = useState<FormState>({ open: false });
   const [importOpen, setImportOpen] = useState<number | null>(null);
 
-  const openAdd = () => {
-    wardrobeSourceStore.set("mine");
-    setForm({ open: true, garment: null, nonce: Date.now() });
-  };
+  const openAdd = () => setForm({ open: true, garment: null, nonce: Date.now() });
 
-  // "Agregar prendas" from the cold-start notice links here with ?add=1.
+  // The Studio links here with ?add=1 (manual form) or ?detect=1 (photo).
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("add") !== "1") return;
+    const params = new URLSearchParams(window.location.search);
+    const add = params.get("add") === "1";
+    const detect = params.get("detect") === "1";
+    if (!add && !detect) return;
     window.history.replaceState(null, "", window.location.pathname);
-    Promise.resolve().then(openAdd);
+    Promise.resolve().then(() =>
+      detect ? setImportOpen(Date.now()) : setForm({ open: true, garment: null, nonce: Date.now() }),
+    );
   }, []);
 
   const remove = async (g: Garment) => {
@@ -71,7 +72,6 @@ export function WardrobeScreen() {
   };
 
   const visible = filter === "all" ? garments : garments.filter((g) => g.category === filter);
-  const isMine = source === "mine";
 
   return (
     <div className="space-y-6">
@@ -84,28 +84,6 @@ export function WardrobeScreen() {
           <span className="pb-1 text-sm text-muted">{copy.wardrobe.count(garments.length)}</span>
         </div>
       </header>
-
-      <div className="grid grid-cols-2 rounded-full bg-sand p-1 text-sm" role="radiogroup" aria-label={copy.wardrobe.title}>
-        {(["sample", "mine"] as const).map((s) => (
-          <button
-            key={s}
-            type="button"
-            role="radio"
-            aria-checked={source === s}
-            onClick={() => wardrobeSourceStore.set(s)}
-            className={`rounded-full py-2 transition ${source === s ? "bg-surface font-medium shadow-sm" : "text-muted"}`}
-          >
-            {s === "sample" ? copy.wardrobe.sourceSample : copy.wardrobe.sourceMine}
-          </button>
-        ))}
-      </div>
-
-      {!isMine && (
-        <p className="flex items-start gap-2 text-xs text-muted">
-          <StatusBadge status="simulated" />
-          <span className="pt-0.5">{copy.wardrobe.sampleNote} {copy.wardrobe.sampleReadOnly}</span>
-        </p>
-      )}
 
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" role="group" aria-label="Filtros">
         {(["all", ...GARMENT_CATEGORIES] as Filter[]).map((f) => (
@@ -143,8 +121,8 @@ export function WardrobeScreen() {
             <GarmentCard
               key={g.id}
               garment={g}
-              onEdit={isMine ? () => setForm({ open: true, garment: g, nonce: Date.now() }) : undefined}
-              onDelete={isMine ? () => remove(g) : undefined}
+              onEdit={() => setForm({ open: true, garment: g, nonce: Date.now() })}
+              onDelete={() => remove(g)}
             />
           ))}
         </ul>

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { SAMPLE_WARDROBE } from "@/lib/wardrobe/sampleWardrobe";
+import { TEST_WARDROBE } from "@/lib/recommendation/testWardrobe";
 import { LlmRecommender } from "./llmRecommender";
 import { RuleBasedRecommender } from "./ruleBasedRecommender";
 import { weather } from "./testUtils";
 import type { RecommendationInput } from "./types";
 
 const input: RecommendationInput = {
-  garments: SAMPLE_WARDROBE,
+  garments: TEST_WARDROBE,
   occasion: "office",
   weather: weather(),
   recentOutfits: [],
@@ -23,7 +23,7 @@ describe("LlmRecommender", () => {
       sent = String(init.body);
       return Response.json(aiResult);
     });
-    const result = await engine.recommend({ ...input, garments: [{ ...SAMPLE_WARDROBE[0], photoId: "p1" }, ...SAMPLE_WARDROBE.slice(1)] });
+    const result = await engine.recommend({ ...input, garments: [{ ...TEST_WARDROBE[0], photoId: "p1" }, ...TEST_WARDROBE.slice(1)] });
     expect(result.status === "ok" && result.engine).toBe("ai");
     expect(sent).not.toContain("photoId");
     expect(JSON.parse(sent).note).toBe("Reunión con clientes");

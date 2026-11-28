@@ -113,3 +113,9 @@ Formato: fecha · decisión · motivo · alternativas descartadas.
 - **Pedido acotado:** cuerpo de hasta 64 KB, hasta 120 prendas y 60 conjuntos recientes, campos validados con Zod, `max_tokens` de 2.000 y timeout de 12 s más 1 reintento.
 - **Costo estimado:** ~2.000 tokens de entrada y ~400 a 1.000 de salida: ~US$ 0,0005 a 0,001 por recomendación con Haiku 5.5 y un peor caso de ~US$ 0,0012. Con 500 por día, el máximo diario ronda US$ 0,60. Se confirma con los logs `recommend: usage`.
 - **Privacidad:** se envían nombre, categoría, color, abrigo, formalidad, ocasiones y lluvia de cada prenda, más el clima, la ocasión y el texto del chat; nunca fotos. El aviso está debajo de "Armame un conjunto". Si la app no pudo confirmar que la IA está activa (y por lo tanto no mostró el aviso), recomienda en el dispositivo sin enviar nada.
+
+### 22. Sin guardarropa de muestra ni etiqueta "Simulado" (28/11/2026)
+- **Decisión:** se eliminan el guardarropa de muestra y la etiqueta "Simulado". La app arranca vacía y el Estudio invita a cargar ropa, primero con "Detectar prendas en una foto". En pantalla solo queda "Próximamente"; lo que funciona no lleva etiqueta. Si la IA no está configurada o no responde, se muestra un mensaje y sigue el camino manual.
+- **Motivo:** con la detección de prendas por foto, cargar la ropa propia lleva un minuto, y el guardarropa de muestra ya no aporta. Lo único que seguía simulado era el chat sin IA, que en el despliegue real siempre tiene IA.
+- **Reemplaza:** la decisión 8 (ilustraciones de muestra). Las ilustraciones SVG siguen en uso para prendas sin foto. El guardarropa de 13 prendas queda solo como dato de prueba (`testWardrobe.ts`).
+- **Costo aceptado:** la demo ya no funciona "desde el primer segundo", como pedía la especificación original. Antes de presentar, conviene cargar algunas prendas en el dispositivo de la demo.

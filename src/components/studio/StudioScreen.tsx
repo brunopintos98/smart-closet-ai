@@ -1,16 +1,11 @@
 "use client";
 
-import { Loader2, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { Loader2, Plus, ScanSearch, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { copy } from "@/copy/es-AR";
 import { fetchRecommendEnabled, getRecommender, pickNextOutfit, type RecommendationResult } from "@/lib/recommendation";
-import {
-  newId,
-  savedOutfitsStore,
-  useActiveWardrobe,
-  useSavedOutfits,
-  wardrobeSourceStore,
-} from "@/lib/store/appStore";
+import { newId, savedOutfitsStore, useMyGarments, useSavedOutfits } from "@/lib/store/appStore";
 import { useWeather } from "@/lib/weather/useWeather";
 import type { SavedOutfit, ScoredOutfit } from "@/types/outfit";
 import type { Occasion } from "@/types/wardrobe";
@@ -39,14 +34,15 @@ interface Generated {
 export function StudioScreen() {
   const toast = useToast();
   const weather = useWeather();
-  const { source, garments } = useActiveWardrobe();
+  const garments = useMyGarments();
   const saved = useSavedOutfits();
 
   const [occasion, setOccasion] = useState<Occasion>("office");
   const [generated, setGenerated] = useState<Generated | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
-  const [aiEnabled, setAiEnabled] = useState(false);
+  /** null while checking; false means AI is not configured or unreachable. */
+  const [aiEnabled, setAiEnabled] = useState<boolean | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -57,9 +53,9 @@ export function StudioScreen() {
   }, []);
 
   // AI only after the notice about what is sent is on screen.
-  const recommender = useMemo(() => getRecommender({ ai: aiEnabled }), [aiEnabled]);
+  const recommender = useMemo(() => getRecommender({ ai: aiEnabled === true }), [aiEnabled]);
 
-  const inputKey = `${occasion}|${source}|${garments.map((g) => g.id).join(",")}|${weatherKey(weather.weather)}|${note.trim()}`;
+  const inputKey = `${occasion}|${garments.map((g) => g.id).join(",")}|${weatherKey(weather.weather)}|${note.trim()}`;
 
   const generate = async (forOccasion = occasion, forKey = inputKey) => {
     if (!weather.weather) return;
@@ -137,6 +133,21 @@ export function StudioScreen() {
         <p className="max-w-prose text-muted">{copy.studio.subtitle}</p>
       </header>
 
+      {garments.length === 0 && (
+        <section className="rounded-3xl bg-accent-soft p-5">
+          <h2 className="font-serif text-lg">{copy.studio.emptyWardrobe.title}</h2>
+          <p className="mt-1 text-sm">{copy.studio.emptyWardrobe.body}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/wardrobe?detect=1" className="btn btn-primary">
+              <ScanSearch className="size-4" /> {copy.photoImport.open}
+            </Link>
+            <Link href="/wardrobe?add=1" className="btn btn-secondary">
+              <Plus className="size-4" /> {copy.wardrobe.add}
+            </Link>
+          </div>
+        </section>
+      )}
+
       <WeatherCard weather={weather} />
       <OccasionChat aiEnabled={aiEnabled} note={note} onNoteChange={setNote} onDetected={changeOccasion} />
       <OccasionPicker value={occasion} onChange={changeOccasion} />
@@ -152,27 +163,12 @@ export function StudioScreen() {
           {busy ? copy.studio.thinking : copy.studio.generate}
         </button>
         {aiEnabled && <p className="text-center text-xs text-muted">{copy.studio.aiConsent}</p>}
-        <p className="text-center text-xs text-muted">
-          {source === "sample" ? copy.studio.usingSample : copy.studio.usingMine}{" "}
-          <button
-            type="button"
-            className="underline underline-offset-2 hover:text-ink"
-            onClick={() => wardrobeSourceStore.set(source === "sample" ? "mine" : "sample")}
-          >
-            {copy.studio.switchWardrobe}
-          </button>
-        </p>
       </div>
 
       {generated?.result.status === "insufficient" && (
         <ColdStartNotice
           occasion={generated.result.occasion}
           missing={generated.result.missing}
-          canUseSample={source === "mine"}
-          onUseSample={() => {
-            wardrobeSourceStore.set("sample");
-            setGenerated(null);
-          }}
         />
       )}
 

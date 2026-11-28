@@ -6,7 +6,7 @@ import { copy } from "@/copy/es-AR";
 
 export const metadata: Metadata = { title: `${copy.about.eyebrow} · ${copy.appName}` };
 
-const ORDER: Status[] = ["working", "simulated", "comingSoon"];
+const ORDER: Status[] = ["working", "comingSoon"];
 
 export default function AboutPage() {
   const { about } = copy;

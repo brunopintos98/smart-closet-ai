@@ -1,23 +1,21 @@
 import { copy } from "@/copy/es-AR";
 
-export type Status = "working" | "simulated" | "comingSoon";
+export type Status = "working" | "comingSoon";
 
 const STYLES: Record<Status, string> = {
   working: "bg-status-working-bg text-status-working ring-status-working/25",
-  simulated: "bg-status-simulated-bg text-status-simulated ring-status-simulated/25",
   comingSoon: "bg-status-soon-bg text-status-soon ring-status-soon/25",
 };
 
 const DOT: Record<Status, string> = {
   working: "bg-status-working",
-  simulated: "bg-status-simulated",
   comingSoon: "bg-status-soon",
 };
 
 /**
  * Working is the default and carries no badge in the app. Screens show only
- * "Simulado" and "Próximamente"; the "working" variant is used on /about,
- * which lists every capability with its state.
+ * "Próximamente"; the "working" variant is used on /about, which lists every
+ * capability with its state.
  */
 export function StatusBadge({ status, className = "" }: { status: Status; className?: string }) {
   return (

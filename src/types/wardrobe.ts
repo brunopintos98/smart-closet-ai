@@ -75,8 +75,5 @@ export interface Garment {
   rainFriendly: boolean;
   /** Key of the photo blob in IndexedDB, if the user uploaded one. */
   photoId?: string;
-  isSample?: boolean;
   createdAt: string;
 }
-
-export type WardrobeSource = "sample" | "mine";

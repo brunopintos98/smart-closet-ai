@@ -13,8 +13,8 @@
 
   --color-status-working: #2f6b4a;
   --color-status-working-bg: #e6f2ea;
-  --color-status-simulated: #8a5a00;
-  --color-status-simulated-bg: #fbf0d9;
+  --color-warning: #8a5a00;
+  --color-warning-bg: #fbf0d9;
   --color-status-soon: #5b4b8a;
   --color-status-soon-bg: #ece8f6;
 

@@ -2,9 +2,9 @@ import type { Garment } from "@/types/wardrobe";
 
 const CREATED = "2026-01-01T00:00:00.000Z";
 
-type SampleInput = Omit<Garment, "isSample" | "createdAt">;
+type FixtureInput = Omit<Garment, "createdAt">;
 
-const items: SampleInput[] = [
+const items: FixtureInput[] = [
   { id: "s-tee-white", name: "Remera blanca", category: "top", kind: "tshirt", color: "white", warmth: "light", formality: 1, occasions: ["casual", "sport"], rainFriendly: true },
   { id: "s-shirt-lightblue", name: "Camisa celeste", category: "top", kind: "shirt", color: "lightBlue", warmth: "light", formality: 4, occasions: ["office", "dinner", "formal"], rainFriendly: true },
   { id: "s-sweater-gray", name: "Sweater de lana gris", category: "top", kind: "sweater", color: "gray", warmth: "warm", formality: 3, occasions: ["office", "casual", "dinner"], rainFriendly: true },
@@ -20,8 +20,5 @@ const items: SampleInput[] = [
   { id: "s-boots-black", name: "Botas de cuero negras", category: "footwear", kind: "boots", color: "black", warmth: "warm", formality: 4, occasions: ["office", "casual", "dinner", "formal"], rainFriendly: true },
 ];
 
-export const SAMPLE_WARDROBE: Garment[] = items.map((g) => ({
-  ...g,
-  isSample: true,
-  createdAt: CREATED,
-}));
+/** Test fixture only: a small wardrobe that covers every occasion. */
+export const TEST_WARDROBE: Garment[] = items.map((g) => ({ ...g, createdAt: CREATED }));

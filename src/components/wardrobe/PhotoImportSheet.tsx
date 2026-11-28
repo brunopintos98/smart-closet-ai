@@ -9,11 +9,10 @@ import { compressImage, ImageProcessingError } from "@/lib/image/compress";
 import { cropImage } from "@/lib/image/crop";
 import { COLORS } from "@/lib/recommendation/colors";
 import { savePhoto } from "@/lib/storage/photos";
-import { garmentsStore, newId, wardrobeSourceStore } from "@/lib/store/appStore";
+import { garmentsStore, newId } from "@/lib/store/appStore";
 import { GARMENT_CATEGORIES, type Garment, type GarmentCategory } from "@/types/wardrobe";
 import { GarmentIllustration } from "../GarmentIllustration";
 import { Sheet } from "../Sheet";
-import { StatusBadge } from "../StatusBadge";
 import { useToast } from "../Toast";
 
 interface DetectedItem {
@@ -127,7 +126,6 @@ export function PhotoImportSheet({ open, onClose }: { open: boolean; onClose: ()
       });
     }
     garmentsStore.set((list) => [...garments, ...list]);
-    wardrobeSourceStore.set("mine");
     setSaving(false);
     toast.show(copy.photoImport.added(garments.length));
     onClose();
@@ -138,11 +136,12 @@ export function PhotoImportSheet({ open, onClose }: { open: boolean; onClose: ()
       <div className="space-y-5">
         <div className="flex items-start justify-between gap-3">
           <p className="text-sm text-muted">{copy.photoImport.intro}</p>
-          {enabled === false && <StatusBadge status="comingSoon" />}
         </div>
 
         {enabled === false ? (
-          <p className="rounded-2xl bg-sand p-4 text-sm text-muted">{copy.garmentForm.aiNote}</p>
+          <p className="rounded-2xl bg-sand p-4 text-sm text-danger" role="alert">
+            {copy.garmentForm.aiNote}
+          </p>
         ) : (
           <>
             <div className="flex items-center gap-4">

@@ -6,12 +6,11 @@ import { copy, occasionLabels } from "@/copy/es-AR";
 import { detectOccasion } from "@/lib/recommendation";
 import { MAX_NOTE_LENGTH } from "@/lib/recommendation/ai/request";
 import type { Occasion } from "@/types/wardrobe";
-import { StatusBadge } from "../StatusBadge";
 
 /**
  * With AI on, the text is sent as context for the recommendation (the
- * keyword match still preselects the occasion). Without AI it is the V1
- * keyword-only simulation.
+ * keyword match still preselects the occasion). If AI is unavailable the
+ * box says so; keywords still preselect the occasion.
  */
 export function OccasionChat({
   aiEnabled,
@@ -19,7 +18,7 @@ export function OccasionChat({
   onNoteChange,
   onDetected,
 }: {
-  aiEnabled: boolean;
+  aiEnabled: boolean | null;
   note: string;
   onNoteChange: (text: string) => void;
   onDetected: (o: Occasion) => void;
@@ -35,7 +34,7 @@ export function OccasionChat({
       const occasion = occasionLabels[match.occasion].toLowerCase();
       setFeedback({ ok: true, message: aiEnabled ? chat.aiDetected(occasion, match.keyword) : chat.detected(occasion, match.keyword) });
     } else {
-      setFeedback({ ok: aiEnabled, message: aiEnabled ? chat.aiNoKeyword : chat.notDetected });
+      setFeedback({ ok: aiEnabled === true, message: aiEnabled ? chat.aiNoKeyword : chat.notDetected });
     }
   };
 
@@ -45,7 +44,6 @@ export function OccasionChat({
         <label id="chat-label" htmlFor="chat-input" className="flex items-center gap-2 text-sm font-medium">
           <MessageCircle className="size-4" /> {chat.label}
         </label>
-        {!aiEnabled && <StatusBadge status="simulated" />}
       </div>
       <form onSubmit={submit} className="flex gap-2">
         <input
@@ -70,12 +68,10 @@ export function OccasionChat({
           {feedback.message}
         </p>
       )}
-      {aiEnabled ? (
-        <p className="mt-3 text-xs text-muted">{chat.aiHint}</p>
-      ) : (
-        <p className="mt-3 flex items-start gap-2 text-xs text-muted">
-          <StatusBadge status="comingSoon" />
-          <span className="pt-0.5">{chat.notice}</span>
+      {aiEnabled === true && <p className="mt-3 text-xs text-muted">{chat.aiHint}</p>}
+      {aiEnabled === false && (
+        <p className="mt-3 text-xs text-danger" role="alert">
+          {chat.aiUnavailable}
         </p>
       )}
     </section>

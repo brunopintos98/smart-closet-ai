@@ -10,9 +10,9 @@ Style assistant prototype (MBA project, UCEMA), now V2. Next.js App Router + Typ
 - **All UI strings live in `src/copy/es-AR.ts`.** Never hardcode Spanish in components. Recommendation explanations are structured codes (`Reason`, `RuleViolation` in `src/types/outfit.ts`) formatted by `formatReason` / `formatViolation` in the copy file.
 
 ## Status labeling (graded by the course)
-Working is the default and has **no badge** on screens. Use `StatusBadge` (`src/components/StatusBadge.tsx`) only for:
-- `simulated` → "Simulado": looks real but is a simple stand-in (sample wardrobe; the chat when AI is not configured).
-- `comingSoon` → "Próximamente": visible concept, does nothing (disabled or shows a toast); also AI buttons when the deployment has no AI configured.
+Working is the default and has **no badge** on screens. Use `StatusBadge` (`src/components/StatusBadge.tsx`) only for `comingSoon` → "Próximamente": a visible concept that does nothing (disabled or shows a toast). There is no "Simulado" state anymore.
+- If AI is not configured or unreachable, show an error message (`copy.garmentForm.aiNote`, `copy.studio.chat.aiUnavailable`) and keep the manual path working; never a badge.
+- There is no sample wardrobe: users always load their own clothes. `src/lib/recommendation/testWardrobe.ts` is a test fixture only.
 The `/about` page lists every capability, including the working ones, with its state.
 
 When you add, change or promote a feature, update **both** its badge and the capability list in `copy.about.capabilities` (rendered at `/about`), plus the README tables.

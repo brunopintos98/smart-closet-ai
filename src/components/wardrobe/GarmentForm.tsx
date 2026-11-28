@@ -22,7 +22,6 @@ import {
 import { usePhotoUrl } from "../GarmentImage";
 import { GarmentIllustration, KINDS_BY_CATEGORY } from "../GarmentIllustration";
 import { Sheet } from "../Sheet";
-import { StatusBadge } from "../StatusBadge";
 import { useToast } from "../Toast";
 
 const KIND_LABELS: Record<GarmentKind, string> = {
@@ -234,9 +233,8 @@ export function GarmentForm({
                 {ai.busy ? <Loader2 className="size-4 animate-spin" /> : <Wand2 className="size-4" />}
                 {copy.garmentForm.aiButton}
               </button>
-              {aiEnabled === false && <StatusBadge status="comingSoon" />}
             </div>
-            <p className="mt-2 text-xs text-muted">
+            <p className={`mt-2 text-xs ${aiEnabled === false ? "text-danger" : "text-muted"}`}>
               {aiEnabled === null
                 ? copy.garmentForm.aiChecking
                 : !aiEnabled

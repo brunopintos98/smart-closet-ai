@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ChevronRight, Cloud, LogIn, Ruler, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { copy } from "@/copy/es-AR";
-import { garmentsStore, savedOutfitsStore, wardrobeSourceStore } from "@/lib/store/appStore";
+import { garmentsStore, savedOutfitsStore } from "@/lib/store/appStore";
 import { deletePhoto } from "@/lib/storage/photos";
 import { Sheet } from "./Sheet";
 import { StatusBadge } from "./StatusBadge";
@@ -39,7 +39,6 @@ export function ProfileSheet({ open, onClose }: { open: boolean; onClose: () => 
     await Promise.all(photoIds.map(deletePhoto));
     garmentsStore.set([]);
     savedOutfitsStore.set([]);
-    wardrobeSourceStore.set("sample");
     toast.show(copy.profile.cleared);
     onClose();
   };
