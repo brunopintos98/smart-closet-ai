@@ -6,6 +6,7 @@ import type { SavedOutfit } from "@/types/outfit";
 import type { Garment } from "@/types/wardrobe";
 import type { WeatherLocation } from "@/types/weather";
 import { DEFAULT_AVATAR, isAvatarSettings, type AvatarSettings } from "@/lib/avatar/settings";
+import { isWornOutfit, type WornOutfit } from "@/lib/avatar/worn";
 
 const KEY_PREFIX = "smart-closet:v1:";
 
@@ -24,6 +25,10 @@ export const useSavedOutfits = () => useStore(savedOutfitsStore);
 /** How the avatar looks; device only, never sent anywhere. */
 export const avatarStore = createPersistentStore<AvatarSettings>(`${KEY_PREFIX}avatar`, DEFAULT_AVATAR, isAvatarSettings);
 export const useAvatarSettings = () => useStore(avatarStore);
+
+/** What the avatar has on, so it is still dressed on the next visit. */
+export const wornStore = createPersistentStore<WornOutfit | null>(`${KEY_PREFIX}worn`, null, isWornOutfit);
+export const useWorn = () => useStore(wornStore);
 
 
 export function newId(prefix: string): string {

@@ -5,7 +5,7 @@ import { ChevronRight, Cloud, LogIn, Trash2, UserRound } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
 import { copy } from "@/copy/es-AR";
 import { DEFAULT_AVATAR } from "@/lib/avatar/settings";
-import { avatarStore, garmentsStore, savedOutfitsStore } from "@/lib/store/appStore";
+import { avatarStore, garmentsStore, savedOutfitsStore, wornStore } from "@/lib/store/appStore";
 import { AvatarEditorSheet } from "./avatar/AvatarEditorSheet";
 import { deletePhoto } from "@/lib/storage/photos";
 import { Sheet } from "./Sheet";
@@ -44,6 +44,7 @@ export function ProfileSheet({ open, onClose }: { open: boolean; onClose: () => 
     garmentsStore.set([]);
     savedOutfitsStore.set([]);
     avatarStore.set(DEFAULT_AVATAR);
+    wornStore.set(null);
     toast.show(copy.profile.cleared);
     onClose();
   };

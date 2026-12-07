@@ -5,9 +5,11 @@ import { Loader2, Plus, ScanSearch, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { copy } from "@/copy/es-AR";
 import { fetchRecommendEnabled, getRecommender, pickNextOutfit, type RecommendationResult } from "@/lib/recommendation";
-import { newId, savedOutfitsStore, useAvatarSettings, useMyGarments, useSavedOutfits } from "@/lib/store/appStore";
+import { newId, savedOutfitsStore, useAvatarSettings, useMyGarments, useSavedOutfits, useWorn, wornStore } from "@/lib/store/appStore";
+import { isCompleteOutfit, localDay, resolveWorn, slotsFromPieces, wornKey, type WornSlots } from "@/lib/avatar/worn";
+import { DressSheet } from "../avatar/DressSheet";
 import { useWeather } from "@/lib/weather/useWeather";
-import type { SavedOutfit, ScoredOutfit } from "@/types/outfit";
+import type { OutfitPieces, SavedOutfit, ScoredOutfit } from "@/types/outfit";
 import type { Occasion } from "@/types/wardrobe";
 import type { WeatherSnapshot } from "@/types/weather";
 import { useToast } from "../Toast";
@@ -26,6 +28,13 @@ function weatherKey(w: WeatherSnapshot | null): string {
 
 const sameLocalDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 
+const dayFormat = new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric" });
+/** "sábado 6" for a stored YYYY-MM-DD day. */
+function dayLabel(day: string): string {
+  const [y, m, d] = day.split("-").map(Number);
+  return dayFormat.format(new Date(y, m - 1, d));
+}
+
 interface Generated {
   key: string;
   result: RecommendationResult;
@@ -41,6 +50,12 @@ export function StudioScreen() {
   const avatar = useAvatarSettings();
   const [editingAvatar, setEditingAvatar] = useState(false);
   const closeAvatarEditor = useCallback(() => setEditingAvatar(false), []);
+  const [dressing, setDressing] = useState(false);
+  const closeDressing = useCallback(() => setDressing(false), []);
+  const worn = useWorn();
+  const wornPieces = useMemo(() => resolveWorn(worn, garments), [worn, garments]);
+  const wornSlots: WornSlots = worn && wornPieces ? worn.slots : {};
+  const currentWornKey = wornKey(wornSlots);
 
   const [occasion, setOccasion] = useState<Occasion>("office");
   const [generated, setGenerated] = useState<Generated | null>(null);
@@ -62,6 +77,15 @@ export function StudioScreen() {
 
   const inputKey = `${occasion}|${garments.map((g) => g.id).join(",")}|${weatherKey(weather.weather)}|${note.trim()}`;
 
+  /** Puts an outfit on the avatar and remembers it for the next visit. */
+  const wear = (pieces: Partial<OutfitPieces>, origin: "recommendation" | "manual", forOccasion = occasion) => {
+    const slots = slotsFromPieces(pieces);
+    wornStore.set(Object.keys(slots).length ? { slots, occasion: forOccasion, day: localDay(new Date()), origin } : null);
+  };
+
+  const dressManually = (slots: WornSlots) =>
+    wornStore.set(Object.keys(slots).length ? { slots, occasion, day: localDay(new Date()), origin: "manual" } : null);
+
   const generate = async (forOccasion = occasion, forKey = inputKey) => {
     if (!weather.weather) return;
     setBusy(true);
@@ -76,6 +100,7 @@ export function StudioScreen() {
       });
       const current = result.status === "ok" ? result.outfits[0] : null;
       setGenerated({ key: forKey, result, current, shown: new Set(current ? [current.id] : []) });
+      if (current) wear(current.pieces, "recommendation", forOccasion);
     } finally {
       setBusy(false);
     }
@@ -94,24 +119,33 @@ export function StudioScreen() {
     if (!next) {
       toast.show(copy.studio.allShown);
       setGenerated({ ...generated, current: outfits[0], shown: new Set([outfits[0].id]) });
+      wear(outfits[0].pieces, "recommendation");
       return;
     }
     setGenerated({ ...generated, current: next, shown: new Set([...generated.shown, next.id]) });
+    wear(next.pieces, "recommendation");
   };
 
   const current = generated?.current ?? null;
-  const isSaved = !!current && saved.some((s) => s.outfitKey === current.id && sameLocalDay(new Date(s.savedAt), new Date()));
+  // Only read the clock when there is a stored outfit: that never happens
+  // during the static prerender, where `new Date()` is not allowed.
+  const today = worn ? localDay(new Date()) : "";
+  // The recommendation's reasons only apply while the avatar wears exactly it.
+  const recommendationOn = generated?.result.status === "ok" && current && current.id === currentWornKey ? current : null;
+  const canSave = isCompleteOutfit(wornPieces) && !!weather.weather;
+  const isSaved =
+    !!wornPieces && saved.some((s) => s.outfitKey === currentWornKey && sameLocalDay(new Date(s.savedAt), new Date()));
 
   const save = () => {
-    if (!current || !weather.weather) return;
+    if (!worn || !isCompleteOutfit(wornPieces) || !weather.weather) return;
     const w = weather.weather;
-    const garmentsInOutfit = Object.values(current.pieces).filter((g) => g !== undefined);
+    const garmentsInOutfit = Object.values(wornPieces).filter((g) => g !== undefined);
     const entry: SavedOutfit = {
       id: newId("outfit"),
-      outfitKey: current.id,
+      outfitKey: currentWornKey,
       garmentIds: garmentsInOutfit.map((g) => g.id),
       garments: garmentsInOutfit,
-      occasion,
+      occasion: worn.occasion,
       weather: {
         temperatureNow: w.temperatureNow,
         min: w.min,
@@ -128,9 +162,28 @@ export function StudioScreen() {
 
   const position = generated?.result.status === "ok" && current ? generated.result.outfits.indexOf(current) + 1 : 0;
   const stale = !!generated && generated.key !== inputKey;
-  // Pinned while it is the next step; once an outfit is up to date, the
-  // avatar's own actions take over and the button goes back in the flow.
-  const pinButton = generated?.result.status !== "ok" || stale;
+  const wornIsOld = !!worn && !!wornPieces && worn.day !== today;
+  // Pinned while it is the next step; once the avatar wears something
+  // current, its own actions take over and the button goes back in the flow.
+  const pinButton = !wornPieces || wornIsOld || (!!recommendationOn && stale);
+
+  const stageLabel = !wornPieces
+    ? undefined
+    : recommendationOn
+      ? copy.studio.optionCounter(position, generated?.result.status === "ok" ? generated.result.outfits.length : 0)
+      : wornIsOld && worn
+        ? copy.studio.avatar.lastFrom(dayLabel(worn.day))
+        : worn?.origin === "manual"
+          ? copy.studio.avatar.manualLabel
+          : copy.studio.avatar.todayLabel;
+  const resultNote =
+    !worn || recommendationOn
+      ? undefined
+      : wornIsOld
+        ? copy.studio.avatar.lastNote(dayLabel(worn.day))
+        : worn.origin === "manual"
+          ? copy.studio.avatar.manualNote
+          : copy.studio.avatar.todayNote;
 
   return (
     <div className="space-y-5">
@@ -159,9 +212,14 @@ export function StudioScreen() {
       )}
 
       <AvatarStage
-        outfit={generated?.result.status === "ok" ? current : null}
-        position={position}
-        total={generated?.result.status === "ok" ? generated.result.outfits.length : 0}
+        pieces={wornPieces}
+        outfitKey={currentWornKey}
+        label={stageLabel}
+        showTryAnother={generated?.result.status === "ok"}
+        canTryAnother={generated?.result.status === "ok" && generated.result.outfits.length > 1}
+        canSave={canSave}
+        canDress={garments.length > 0}
+        onDress={() => setDressing(true)}
         busy={busy}
         settings={avatar}
         caption={
@@ -177,6 +235,15 @@ export function StudioScreen() {
         onCustomize={() => setEditingAvatar(true)}
       />
       <AvatarEditorSheet open={editingAvatar} onClose={closeAvatarEditor} />
+      <DressSheet
+        open={dressing}
+        onClose={closeDressing}
+        garments={garments}
+        slots={wornSlots}
+        pieces={wornPieces}
+        settings={avatar}
+        onChange={dressManually}
+      />
 
       <OccasionChat aiEnabled={aiEnabled} note={note} onNoteChange={setNote} onDetected={changeOccasion} />
       <OccasionPicker value={occasion} onChange={changeOccasion} />
@@ -188,12 +255,15 @@ export function StudioScreen() {
         />
       )}
 
-      {generated?.result.status === "ok" && current && (
+      {wornPieces && (
         <OutfitResult
-          outfit={current}
-          stale={stale}
-          engine={generated.result.engine}
-          fallbackReason={generated.result.fallbackReason}
+          pieces={wornPieces}
+          note={resultNote}
+          recommendation={
+            recommendationOn && generated?.result.status === "ok"
+              ? { outfit: recommendationOn, stale, engine: generated.result.engine, fallbackReason: generated.result.fallbackReason }
+              : undefined
+          }
         />
       )}
 
