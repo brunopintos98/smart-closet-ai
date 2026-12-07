@@ -1,11 +1,7 @@
 import type { Garment, GarmentCategory, Occasion } from "@/types/wardrobe";
 import type { WeatherSnapshot } from "@/types/weather";
 import type { OutfitPieces, Reason, ScoredOutfit } from "@/types/outfit";
-import type {
-  OutfitRecommender,
-  RecommendationInput,
-  RecommendationResult,
-} from "./types";
+import type { RecommendationInput, RulesResult } from "./types";
 import {
   colorRule,
   formalityRule,
@@ -133,8 +129,8 @@ export function scoreOutfit(
   };
 }
 
-/** Pure, synchronous core. Exported for tests and for the V2 fallback. */
-export function recommendOutfits(input: RecommendationInput): RecommendationResult {
+/** Pure, synchronous core: the candidates the AI chooses from. */
+export function recommendOutfits(input: RecommendationInput): RulesResult {
   const { garments, occasion, weather } = input;
   const missing = findMissingCategories(garments, occasion);
   if (missing.length > 0) return { status: "insufficient", occasion, missing };
@@ -192,9 +188,9 @@ export function recommendOutfits(input: RecommendationInput): RecommendationResu
 
   return {
     status: "ok",
+    occasion,
     outfits,
     bestEffort: outfits[0].violations.length > 0,
-    engine: "rules",
   };
 }
 
@@ -220,12 +216,4 @@ export function pickNextOutfit(
   const currentSize = current.id.split("+").length;
   const different = unseen.find((o) => currentSize - sharedPieces(current, o) >= 2);
   return different ?? unseen[0];
-}
-
-export class RuleBasedRecommender implements OutfitRecommender {
-  readonly id = "rule-based-v1";
-
-  async recommend(input: RecommendationInput): Promise<RecommendationResult> {
-    return recommendOutfits(input);
-  }
 }

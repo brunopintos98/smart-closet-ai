@@ -1,8 +1,7 @@
 "use client";
 
-import { Check, Info, Share2, Sparkles, TriangleAlert } from "lucide-react";
+import { Check, Share2, Sparkles, TriangleAlert } from "lucide-react";
 import { copy, formatReason, formatViolation } from "@/copy/es-AR";
-import type { AiFallbackReason, RecommendationEngine } from "@/lib/recommendation";
 import type { OutfitPieces, ScoredOutfit } from "@/types/outfit";
 import { useState } from "react";
 import type { Garment } from "@/types/wardrobe";
@@ -15,8 +14,6 @@ const ORDER: (keyof OutfitPieces)[] = ["outerwear", "top", "onePiece", "bottom",
 
 export interface RecommendationDetails {
   outfit: ScoredOutfit;
-  engine: RecommendationEngine;
-  fallbackReason?: AiFallbackReason;
   stale: boolean;
 }
 
@@ -53,14 +50,9 @@ export function OutfitResult({
       {!recommendation && note && <p className="rounded-xl bg-sand px-3 py-2 text-xs text-muted">{note}</p>}
       {recommendation?.stale && <p className="rounded-xl bg-sand px-3 py-2 text-xs text-muted">{copy.studio.staleHint}</p>}
 
-      {recommendation?.engine === "ai" && outfit?.reasons.some((r) => r.code === "freeText") && (
+      {outfit && (
         <p className="flex items-center gap-2 text-sm">
           <Sparkles className="size-4 text-accent" /> {copy.studio.engineAi}
-        </p>
-      )}
-      {(recommendation?.fallbackReason === "dailyLimit" || recommendation?.fallbackReason === "unavailable") && (
-        <p className="flex items-start gap-2 rounded-xl bg-sand px-3 py-2 text-xs text-muted" role="status">
-          <Info className="mt-0.5 size-3.5 shrink-0" /> {copy.studio.fallback[recommendation.fallbackReason]}
         </p>
       )}
 

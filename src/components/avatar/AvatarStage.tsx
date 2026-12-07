@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, Layers, Palette, RefreshCw, Shirt } from "lucide-react";
+import { Bookmark, BookmarkCheck, Layers, Palette, Shirt } from "lucide-react";
 import { useState } from "react";
 import { copy } from "@/copy/es-AR";
 import { avatarLayers } from "@/lib/avatar/layers";
@@ -10,10 +10,15 @@ import { Avatar } from "./Avatar";
 
 const pill = "flex items-center gap-1.5 rounded-full bg-paper/90 px-3 py-1 text-xs ring-1 ring-line";
 
+export interface AvatarOption {
+  key: string;
+  pieces: Partial<OutfitPieces>;
+}
+
 /**
  * The Studio's main visual: the avatar wearing what it has on (a
- * recommendation, a hand-picked outfit or the last one), with the actions
- * that change it right underneath.
+ * recommendation, a hand-picked outfit or the last one), the AI's options
+ * to try on at its side, and the actions that change it right underneath.
  */
 export function AvatarStage({
   pieces,
@@ -22,12 +27,11 @@ export function AvatarStage({
   busy,
   settings,
   caption,
-  canTryAnother,
-  showTryAnother,
+  options = [],
+  onPickOption,
   canSave,
   isSaved,
   canDress,
-  onTryAnother,
   onSave,
   onCustomize,
   onDress,
@@ -35,18 +39,18 @@ export function AvatarStage({
   pieces: Partial<OutfitPieces> | null;
   /** Identifies the outfit on, so hiding the coat resets when it changes. */
   outfitKey: string;
-  /** Top-left tag: "Opción 2 de 8", "Lo armaste vos", "Del sábado"... */
+  /** Top-left tag: "Para una cena", "Lo armaste vos", "Del sábado"... */
   label?: string;
   busy: boolean;
   settings: AvatarSettings;
   /** Shown under the avatar when it has nothing on. */
   caption: string;
-  showTryAnother: boolean;
-  canTryAnother: boolean;
+  /** The AI's picks; shown as thumbnails to try on when there are two. */
+  options?: AvatarOption[];
+  onPickOption?: (index: number) => void;
   canSave: boolean;
   isSaved: boolean;
   canDress: boolean;
-  onTryAnother: () => void;
   onSave: () => void;
   onCustomize: () => void;
   onDress: () => void;
@@ -57,11 +61,6 @@ export function AvatarStage({
   const showOuterwear = hiddenFor !== outfitKey;
   const layers = avatarLayers(pieces, { showOuterwear });
   const names = pieces ? Object.values(pieces).filter((g) => g !== undefined).map((g) => g.name) : [];
-  const dressButton = (
-    <button type="button" className="btn btn-secondary whitespace-nowrap px-3 text-sm" onClick={onDress} disabled={!canDress || busy}>
-      <Shirt className="size-4" /> {copy.studio.dress.open}
-    </button>
-  );
 
   return (
     <section
@@ -95,6 +94,31 @@ export function AvatarStage({
         )}
       </div>
 
+      {options.length > 1 && (
+        <ul className="absolute right-3 top-14 z-10 flex flex-col gap-2" aria-label={copy.studio.options.region}>
+          {options.map((option, i) => {
+            const active = option.key === outfitKey;
+            return (
+              <li key={option.key}>
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={copy.studio.options.pick(i + 1)}
+                  onClick={() => onPickOption?.(i)}
+                  disabled={busy}
+                  className={`flex w-16 flex-col items-center rounded-2xl bg-paper/90 px-1 pb-1 pt-1.5 transition hover:bg-sand ${active ? "ring-2 ring-ink" : "ring-1 ring-line"}`}
+                >
+                  <Avatar layers={avatarLayers(option.pieces)} settings={settings} className="h-16 w-auto" />
+                  <span className={`mt-0.5 text-[11px] leading-tight ${active ? "font-medium" : "text-muted"}`}>
+                    {copy.studio.options.label(i + 1)}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
       <div className={`flex justify-center px-4 pt-9 transition-opacity ${busy ? "animate-pulse opacity-60" : ""}`}>
         <Avatar
           key={outfitKey || "ghost"}
@@ -109,23 +133,14 @@ export function AvatarStage({
       {pieces ? (
         <div className="space-y-2 p-3">
           <div className="grid grid-cols-2 gap-2">
-            {showTryAnother ? (
-              <button type="button" className="btn btn-secondary" onClick={onTryAnother} disabled={!canTryAnother || busy}>
-                <RefreshCw className="size-4" /> {copy.studio.tryAnother}
-              </button>
-            ) : (
-              dressButton
-            )}
+            <button type="button" className="btn btn-secondary whitespace-nowrap px-3 text-sm" onClick={onDress} disabled={!canDress || busy}>
+              <Shirt className="size-4" /> {copy.studio.dress.open}
+            </button>
             <button type="button" className="btn btn-primary" onClick={onSave} disabled={!canSave || isSaved || busy}>
               {isSaved ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}
               {isSaved ? copy.studio.saved : copy.studio.save}
             </button>
           </div>
-          {showTryAnother && (
-            <button type="button" className="btn btn-ghost w-full text-sm" onClick={onDress} disabled={!canDress || busy}>
-              <Shirt className="size-4" /> {copy.studio.dress.open}
-            </button>
-          )}
         </div>
       ) : (
         <div className="px-6 pb-5 pt-1 text-center">

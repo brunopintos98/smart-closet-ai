@@ -5,7 +5,6 @@ import { TEST_WARDROBE } from "@/lib/recommendation/testWardrobe";
 import {
   pickNextOutfit,
   recommendOutfits,
-  RuleBasedRecommender,
 } from "./ruleBasedRecommender";
 import { colorRule, outfitKey } from "./rules";
 import { garment, weather } from "./testUtils";
@@ -268,10 +267,5 @@ describe("ranking and 'Probá otra'", () => {
   it("returns null when every option was shown", () => {
     const { outfits } = okResult(input());
     expect(pickNextOutfit(outfits, new Set(outfits.map((o) => o.id)), outfits[0])).toBeNull();
-  });
-
-  it("exposes the same result through the async interface", async () => {
-    const engine = new RuleBasedRecommender();
-    await expect(engine.recommend(input())).resolves.toEqual(recommendOutfits(input()));
   });
 });

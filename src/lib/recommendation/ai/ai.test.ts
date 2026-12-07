@@ -1,26 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { TEST_WARDROBE } from "@/lib/recommendation/testWardrobe";
-import { recommendOutfits } from "../ruleBasedRecommender";
 import { weather } from "../testUtils";
 import type { RecommendationInput } from "../types";
-import { applyAiPicks, buildCandidates, MAX_CANDIDATES } from "./picks";
+import { applyAiPicks, buildCandidatePool, buildCandidates, MAX_CANDIDATES, PER_OCCASION } from "./picks";
 import { fromRecommendRequest, MAX_NOTE_LENGTH, RecommendRequestSchema, toRecommendRequest } from "./request";
 
 const NOW = new Date("2026-11-28T12:00:00Z");
-const input: RecommendationInput = {
+const input: Omit<RecommendationInput, "occasion"> = {
   garments: TEST_WARDROBE,
-  occasion: "dinner",
   weather: weather({ morning: 12, afternoon: 18, rain: 60 }),
   recentOutfits: [],
   now: NOW,
   note: "  Cena   con amigos en una terraza ",
 };
 
-function ranked() {
-  const r = recommendOutfits(input);
-  if (r.status !== "ok") throw new Error("expected ok");
-  return r.outfits;
-}
+const pool = () => buildCandidatePool(input);
+/** Short ids of the pool's candidates for one occasion. */
+const idsFor = (occasion: string) => pool().candidates.filter((c) => c.occasion === occasion).map((c) => c.id);
 
 describe("recommend request", () => {
   it("round-trips through the wire format without photos or dates", () => {
@@ -42,70 +38,108 @@ describe("recommend request", () => {
     const body = toRecommendRequest(input);
     expect(RecommendRequestSchema.safeParse({ ...body, note: "x".repeat(MAX_NOTE_LENGTH + 1) }).success).toBe(false);
     expect(RecommendRequestSchema.safeParse({ ...body, garments: Array(121).fill(body.garments[0]) }).success).toBe(false);
-    expect(RecommendRequestSchema.safeParse({ ...body, occasion: "party" }).success).toBe(false);
     expect(RecommendRequestSchema.safeParse({ ...body, weather: { ...body.weather, temperatureNow: 500 } }).success).toBe(false);
   });
 });
 
+describe("buildCandidatePool", () => {
+  it("keeps a few varied outfits per occasion and lists the ones it cannot dress", () => {
+    const sportOnly = TEST_WARDROBE.filter((g) => g.occasions.includes("sport"));
+    const p = buildCandidatePool({ ...input, garments: sportOnly });
+    expect(new Set(p.candidates.map((c) => c.occasion))).toEqual(new Set(["sport"]));
+    expect(p.insufficient.map((i) => i.occasion).sort()).toEqual(["casual", "dinner", "formal", "office"]);
+  });
+
+  it("numbers candidates c1.. and keeps at most three per occasion, all different", () => {
+    const p = pool();
+    expect(p.candidates.map((c) => c.id)).toEqual(p.candidates.map((_, i) => `c${i + 1}`));
+    for (const occasion of new Set(p.candidates.map((c) => c.occasion))) {
+      const ofOccasion = p.candidates.filter((c) => c.occasion === occasion);
+      expect(ofOccasion.length).toBeLessThanOrEqual(PER_OCCASION);
+      expect(new Set(ofOccasion.map((c) => c.outfit.id)).size).toBe(ofOccasion.length);
+    }
+  });
+
+  it("varies the options: the second changes at least two pieces when it can", () => {
+    const [first, second] = pool().candidates.filter((c) => c.occasion === "dinner");
+    const shared = second.outfit.id.split("+").filter((id) => first.outfit.id.split("+").includes(id)).length;
+    expect(first.outfit.id.split("+").length - shared).toBeGreaterThanOrEqual(2);
+  });
+});
+
 describe("buildCandidates", () => {
-  it("lists at most 15 candidates with short ids and no garment ids", () => {
-    const candidates = buildCandidates(ranked());
+  it("lists at most 15 candidates with short ids, their occasion and no garment ids", () => {
+    const candidates = buildCandidates(pool());
     expect(candidates.length).toBeLessThanOrEqual(MAX_CANDIDATES);
     expect(candidates[0].candidate).toBe("c1");
+    expect(candidates[0].occasion).toBeTruthy();
     expect(JSON.stringify(candidates)).not.toContain("s-");
   });
 });
 
 describe("applyAiPicks", () => {
-  it("puts the picks first with the model's reasons and keeps the rest in rule order", () => {
-    const outfits = ranked();
-    const result = applyAiPicks(outfits, {
+  it("returns the occasion and the picks in the model's order with its reasons", () => {
+    const p = pool();
+    const [d1, d2] = idsFor("dinner");
+    const result = applyAiPicks(p, {
+      occasion: "dinner",
       picks: [
-        { candidate: "c3", reasons: ["  Va perfecto para   una terraza. ", ""] },
-        { candidate: "c1", reasons: ["Elegante y cómodo."] },
+        { candidate: d2, reasons: ["  Va perfecto para   una terraza. ", ""] },
+        { candidate: d1, reasons: ["Elegante y cómodo."] },
       ],
     })!;
-    expect(result[0].id).toBe(outfits[2].id);
-    expect(result[0].reasons).toEqual([{ code: "freeText", text: "Va perfecto para una terraza." }]);
-    expect(result[1].id).toBe(outfits[0].id);
-    expect(result[2].id).toBe(outfits[1].id);
-    expect(result).toHaveLength(outfits.length);
-    expect(new Set(result.map((o) => o.id)).size).toBe(outfits.length);
+    const byId = new Map(p.candidates.map((c) => [c.id, c.outfit]));
+    expect(result.occasion).toBe("dinner");
+    expect(result.outfits.map((o) => o.id)).toEqual([byId.get(d2)!.id, byId.get(d1)!.id]);
+    expect(result.outfits[0].reasons).toEqual([{ code: "freeText", text: "Va perfecto para una terraza." }]);
   });
 
-  it("keeps the rule facts (violations) of each pick", () => {
-    const outfits = ranked();
-    const result = applyAiPicks(outfits, { picks: [{ candidate: "c2", reasons: ["Linda opción."] }] })!;
-    expect(result[0].violations).toEqual(outfits[1].violations);
-    expect(result[0].score).toBe(outfits[1].score);
+  it("keeps the rule facts (violations, score) of each pick", () => {
+    const p = pool();
+    const [d1] = idsFor("dinner");
+    const original = p.candidates.find((c) => c.id === d1)!.outfit;
+    const result = applyAiPicks(p, { occasion: "dinner", picks: [{ candidate: d1, reasons: ["Linda opción."] }] })!;
+    expect(result.outfits[0].violations).toEqual(original.violations);
+    expect(result.outfits[0].score).toBe(original.score);
   });
 
-  it("ignores unknown, out-of-range and repeated candidates and caps the picks", () => {
-    const outfits = ranked();
-    const result = applyAiPicks(outfits, {
-      picks: ["c99", "x1", "c2", "c2", "c4", "c5", "c6"].map((candidate) => ({ candidate, reasons: ["ok"] })),
+  it("ignores unknown, repeated and other-occasion candidates and caps at two", () => {
+    const p = pool();
+    const dinner = idsFor("dinner");
+    const office = idsFor("office");
+    const result = applyAiPicks(p, {
+      occasion: "dinner",
+      picks: ["c99", "x1", office[0], dinner[0], dinner[0], dinner[1], dinner[2]].map((candidate) => ({ candidate, reasons: ["ok"] })),
     })!;
-    expect(result.slice(0, 3).map((o) => o.id)).toEqual([outfits[1].id, outfits[3].id, outfits[4].id]);
-    expect(result[3].reasons.every((r) => r.code !== "freeText")).toBe(true);
+    expect(result.outfits).toHaveLength(2);
+    const byId = new Map(p.candidates.map((c) => [c.id, c.outfit.id]));
+    expect(result.outfits.map((o) => o.id)).toEqual([byId.get(dinner[0]), byId.get(dinner[1])]);
   });
 
   it("falls back to the rule reasons when the model gives none", () => {
-    const outfits = ranked();
-    const result = applyAiPicks(outfits, { picks: [{ candidate: "c1", reasons: [] }] })!;
-    expect(result[0].reasons).toEqual(outfits[0].reasons);
+    const p = pool();
+    const [d1] = idsFor("dinner");
+    const result = applyAiPicks(p, { occasion: "dinner", picks: [{ candidate: d1, reasons: [] }] })!;
+    expect(result.outfits[0].reasons).toEqual(p.candidates.find((c) => c.id === d1)!.outfit.reasons);
   });
 
-  it("returns null when nothing valid was picked", () => {
-    const outfits = ranked();
-    expect(applyAiPicks(outfits, { picks: [] })).toBeNull();
-    expect(applyAiPicks(outfits, { picks: [{ candidate: "c999", reasons: ["x"] }] })).toBeNull();
-    expect(applyAiPicks(outfits, null)).toBeNull();
-    expect(applyAiPicks(outfits, { nope: true })).toBeNull();
+  it("returns no outfits when the chosen occasion has no valid pick", () => {
+    const result = applyAiPicks(pool(), { occasion: "formal", picks: [] })!;
+    expect(result).toEqual({ occasion: "formal", outfits: [] });
+  });
+
+  it("returns null when the answer does not follow the schema", () => {
+    const p = pool();
+    expect(applyAiPicks(p, null)).toBeNull();
+    expect(applyAiPicks(p, { nope: true })).toBeNull();
+    expect(applyAiPicks(p, { picks: [] })).toBeNull();
+    expect(applyAiPicks(p, { occasion: "party", picks: [] })).toBeNull();
   });
 
   it("truncates very long reasons", () => {
-    const result = applyAiPicks(ranked(), { picks: [{ candidate: "c1", reasons: ["a".repeat(500)] }] })!;
-    const first = result[0].reasons[0];
+    const [d1] = idsFor("dinner");
+    const result = applyAiPicks(pool(), { occasion: "dinner", picks: [{ candidate: d1, reasons: ["a".repeat(500)] }] })!;
+    const first = result.outfits[0].reasons[0];
     expect(first.code === "freeText" && first.text.length).toBe(180);
   });
 });

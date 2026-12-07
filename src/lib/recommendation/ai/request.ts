@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { COLOR_IDS, GARMENT_CATEGORIES, GARMENT_KINDS, OCCASIONS, WARMTH_LEVELS, type Formality } from "@/types/wardrobe";
-import type { RecommendationInput } from "../types";
+import type { RecommendationInput, StylistRequest } from "../types";
 
 /** Bounds for /api/recommend (protection 4): every list and string is capped. */
 export const MAX_GARMENTS = 120;
@@ -42,7 +42,6 @@ const RecentSchema = z.object({
 
 export const RecommendRequestSchema = z.object({
   garments: z.array(GarmentSchema).max(MAX_GARMENTS),
-  occasion: z.enum(OCCASIONS),
   weather: WeatherSchema,
   recentOutfits: z.array(RecentSchema).max(MAX_RECENT),
   note: z.string().max(MAX_NOTE_LENGTH).optional(),
@@ -51,7 +50,7 @@ export const RecommendRequestSchema = z.object({
 export type RecommendRequest = z.infer<typeof RecommendRequestSchema>;
 
 /** Strips client-only fields (photos, dates) before anything leaves the device. */
-export function toRecommendRequest(input: RecommendationInput): RecommendRequest {
+export function toRecommendRequest(input: StylistRequest): RecommendRequest {
   return {
     garments: input.garments.map((g) => ({
       id: g.id,
@@ -64,7 +63,6 @@ export function toRecommendRequest(input: RecommendationInput): RecommendRequest
       occasions: g.occasions,
       rainFriendly: g.rainFriendly,
     })),
-    occasion: input.occasion,
     weather: {
       source: input.weather.source,
       temperatureNow: input.weather.temperatureNow,
@@ -85,8 +83,11 @@ export function normalizeNote(note: string | undefined): string | undefined {
   return clean || undefined;
 }
 
-/** Server side: rebuilds a full RecommendationInput from a validated body. */
-export function fromRecommendRequest(body: RecommendRequest, now: Date): RecommendationInput {
+/**
+ * Server side: rebuilds the rules input from a validated body. The occasion
+ * is not part of it: the rules run once per occasion and the AI chooses.
+ */
+export function fromRecommendRequest(body: RecommendRequest, now: Date): Omit<RecommendationInput, "occasion"> {
   const note = normalizeNote(body.note);
   return {
     garments: body.garments.map((g) => ({
@@ -94,7 +95,6 @@ export function fromRecommendRequest(body: RecommendRequest, now: Date): Recomme
       formality: g.formality as Formality,
       createdAt: now.toISOString(),
     })),
-    occasion: body.occasion,
     weather: { ...body.weather, fetchedAt: now.toISOString() },
     recentOutfits: body.recentOutfits,
     now,

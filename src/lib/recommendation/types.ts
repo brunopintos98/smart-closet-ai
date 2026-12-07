@@ -22,39 +22,53 @@ export interface RecommendationInput {
   optionalOuterwear?: boolean;
 }
 
-export type RecommendationEngine = "rules" | "ai";
-/** Why an AI engine answered with the rules instead. */
-export type AiFallbackReason = "disabled" | "dailyLimit" | "unavailable";
+/** What the Studio sends: the AI decides the occasion from the note. */
+export type StylistRequest = Omit<RecommendationInput, "occasion" | "optionalOuterwear">;
 
-export type RecommendationResult =
+/** Why the AI could not answer. There is no rules fallback: the UI says so. */
+export type RecommendationFailure = "disabled" | "dailyLimit" | "unavailable";
+
+export type Insufficient = {
+  status: "insufficient";
+  occasion: Occasion;
+  /** Categories with no garment suitable for the occasion. */
+  missing: GarmentCategory[];
+};
+
+/** The rules for one occasion: every valid outfit, best first. */
+export type RulesResult =
   | {
       status: "ok";
+      occasion: Occasion;
       /** Sorted best first. The first item may still break some rules. */
       outfits: ScoredOutfit[];
       /** True when not even the best outfit meets every rule. */
       bestEffort: boolean;
-      /** Which engine ranked and explained the outfits. */
-      engine: RecommendationEngine;
-      fallbackReason?: AiFallbackReason;
     }
+  | Insufficient;
+
+/** What the Studio gets back. */
+export type RecommendationResult =
   | {
-      status: "insufficient";
+      status: "ok";
+      /** The occasion the AI understood from the note. */
       occasion: Occasion;
-      /** Categories with no garment suitable for the occasion. */
-      missing: GarmentCategory[];
-    };
+      /** The AI's picks, best first: one or two options. */
+      outfits: ScoredOutfit[];
+      bestEffort: boolean;
+    }
+  | Insufficient
+  | { status: "error"; reason: RecommendationFailure };
 
 /**
  * Extension point between the UI and the recommendation engine.
  *
- * RuleBasedRecommender: pure, deterministic, offline (V1).
- * LlmRecommender: asks /api/recommend, where the rules build candidates and
- * Claude picks and explains; falls back to the rules on any error (V2).
- * The UI only depends on this interface, so swapping engines does not touch
- * components.
- * The method is async on purpose so a network-backed engine fits as is.
+ * LlmRecommender asks /api/recommend: the rules build candidates for every
+ * occasion, and Claude picks the occasion and up to two outfits. When the
+ * AI cannot answer the result is an error; the rules never answer alone.
+ * The UI only depends on this interface.
  */
 export interface OutfitRecommender {
   readonly id: string;
-  recommend(input: RecommendationInput): Promise<RecommendationResult>;
+  recommend(request: StylistRequest): Promise<RecommendationResult>;
 }

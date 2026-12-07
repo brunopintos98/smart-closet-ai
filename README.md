@@ -16,20 +16,19 @@ En las pantallas, lo que funciona no lleva etiqueta (es lo normal). Solo se marc
 | Clima del día | Píldora arriba a la derecha del Estudio (temperatura, lluvia y ciudad); al tocarla se abre el detalle: mínima/máxima, cambio de ciudad y modo manual. Vía Open-Meteo. Usa la temperatura de la mañana (7-11 h) y de la tarde (13-18 h), no solo la actual. |
 | Ubicación | Geolocalización del navegador. Si la rechazás o falla, usa Buenos Aires y podés buscar otra ciudad. |
 | Clima manual | Si Open-Meteo no responde, aparece "No pudimos traer el clima" y cargás temperatura y lluvia a mano. La recomendación sigue andando. |
-| Armame un conjunto | Motor de reglas: arriba + abajo + calzado (o prenda entera + calzado), y abrigo si hace frío o llueve. |
+| ¿A dónde vas hoy? (V5) | Un solo campo de texto debajo del título. Escribís tu plan y la IA decide la ocasión (oficina, casual, cena, deporte o evento formal) y viste al avatar. Sin texto, arma uno para un día normal. No hay más botones de ocasión. |
 | Por qué este conjunto | Motivos en lenguaje simple ("Sumamos blazer azul marino porque a las 9 h hacen 11 °C"). Si ningún conjunto cumple todas las reglas, muestra el mejor posible y aclara qué regla no se cumple. |
-| Avatar en el Estudio (V4) | Lo primero que ves: un avatar ilustrado (SVG, sin fotos ni IA) se pone el conjunto con los colores de tus prendas. "Ver sin abrigo" muestra lo de abajo. "Probá otra" y "Guardar" están debajo del avatar, y las fotos reales de cada prenda, más abajo. |
+| Avatar en el Estudio (V4) | Lo primero que ves: un avatar ilustrado (SVG, sin fotos ni IA) se pone el conjunto con los colores de tus prendas. "Ver sin abrigo" muestra lo de abajo. "Cambiar prendas" y "Guardar" están debajo del avatar, y las fotos reales de cada prenda, más abajo. |
 | Vestir el avatar a mano (V4) | "Cambiar prendas" o "Elegir las prendas yo" abre tu ropa por categoría; cada toque viste o desviste al avatar. Una prenda entera reemplaza arriba y abajo. Se guarda como cualquier conjunto. |
 | El avatar recuerda lo que tiene puesto (V4) | Al volver, el avatar sigue vestido con el último conjunto (recomendado o armado a mano). Si es de otro día lo marca ("Del sábado 5"). Si borraste una de esas prendas, vuelve a aparecer sin ropa. |
 | Personalizar el avatar (V4) | Tono de piel, pelo, color de pelo y contextura, desde el perfil o el botón de paleta del avatar. Las prendas se ajustan solas a la contextura. Se guarda solo en el navegador; "Borrar mis datos" lo vuelve al original. |
-| Probá otra | Siguiente mejor opción, sin repetir y cambiando al menos dos prendas cuando se puede. |
+| Dos opciones para probar (V5) | Si la IA encuentra dos conjuntos que van, aparecen como miniaturas al costado del avatar; un toque le pone uno u otro. |
 | Guardarropa | Tu ropa: alta con foto (cámara o galería, a mano o detectada con IA), filtros por categoría, detalle de cada prenda (tu foto + la ilustración de la app y todos sus datos), edición y borrado. Arranca vacío: no hay guardarropa de muestra. |
 | Guardados | Conjuntos con fecha, ocasión, clima del día y una miniatura del avatar con ese conjunto. Se pueden borrar. |
 | Diseño de la prenda (V4) | Liso, rayas, cuadros, lunares o estampado. Se elige en el formulario o lo completa la IA al catalogar; las ilustraciones y el avatar lo dibujan. |
 | Borrar mis datos | Desde el perfil, borra prendas, fotos y conjuntos del navegador, y vuelve el avatar al original. |
 | Catalogar con IA (V2) | En el formulario de prenda, Claude Haiku 5.5 completa los datos a partir de la foto; el usuario revisa antes de guardar. Requiere configuración (ver abajo); si falta, la app muestra un mensaje y se completa a mano. |
-| Recomendación con IA (V2) | Las reglas arman los mejores 15 conjuntos y Claude Haiku 5.5 elige los 3 mejores, con una explicación en voseo, según lo que escribas en "Contame a dónde vas hoy". Si la IA falla o llega al tope diario, deciden las reglas y la app lo avisa. |
-| Chat "Contame a dónde vas hoy" (V2) | El texto se usa como contexto para elegir el conjunto y las palabras clave preseleccionan la ocasión. Si la IA no está disponible, lo avisa y recomiendan las reglas. |
+| Recomendación con IA (V2, cambia en V5) | Las reglas (arriba + abajo + calzado, o prenda entera + calzado, y abrigo si hace frío o llueve) arman hasta 3 conjuntos variados por ocasión, 15 en total. Claude Haiku 5.5 lee lo que escribiste, elige la ocasión y los 2 mejores, con una explicación en voseo. Siempre decide la IA: si falla o llega al tope diario, la app muestra un mensaje que explica qué pasó (es un prototipo con uso acotado de la IA) y se puede vestir el avatar a mano. |
 | Detectar prendas en una foto (V2) | Subís una foto con la ropa puesta (por ejemplo, frente al espejo) y la IA detecta cada prenda con un recorte aproximado. Elegís cuáles agregar. Misma configuración que "Catalogar con IA". |
 
 ### 🟣 Próximamente (visible, no funcional)
@@ -39,7 +38,7 @@ En las pantallas, lo que funciona no lleva etiqueta (es lo normal). Solo se marc
 
 ## Cómo funciona la recomendación
 
-Funciones puras en `src/lib/recommendation/`, detrás de la interfaz `OutfitRecommender`. La implementación de V1 es `RuleBasedRecommender`. Cada conjunto candidato recibe un puntaje de 0 a 100:
+Funciones puras en `src/lib/recommendation/`, detrás de la interfaz `OutfitRecommender`. Desde V5 la única implementación es `LlmRecommender`: el servidor corre las reglas una vez por ocasión, se queda con hasta 3 conjuntos variados de cada una y Claude Haiku 5.5 elige la ocasión y los 2 mejores. Las reglas no responden solas. Cada conjunto candidato recibe un puntaje de 0 a 100:
 
 | Regla | Peso | Qué mira |
 |---|---|---|
@@ -57,7 +56,7 @@ Cada regla rota resta 15 puntos, así que los conjuntos que cumplen todo quedan 
 flowchart LR
   subgraph Browser["Navegador (celular)"]
     UI["Next.js App Router<br/>Estudio · Guardarropa · Guardados · Compras"]
-    REC["lib/recommendation<br/>OutfitRecommender → RuleBasedRecommender"]
+    REC["lib/recommendation<br/>OutfitRecommender → LlmRecommender"]
     LS[("localStorage<br/>prendas, conjuntos, ciudad")]
     IDB[("IndexedDB<br/>fotos comprimidas")]
     UI --> REC
@@ -74,7 +73,7 @@ flowchart LR
   C["/api/catalog<br/>JPEG ≤ 600 KB · tope diario"]
   UI -- "foto (solo si tocás Catalogar con IA)" --> C --> AN["Anthropic API<br/>Claude Haiku 5.5"]
   C <--> R[("Upstash Redis<br/>contador diario")]
-  RA["/api/recommend<br/>reglas → 15 candidatos · tope diario"]
+  RA["/api/recommend<br/>reglas por ocasión → 15 candidatos · tope diario"]
   REC -- "datos de prendas (sin fotos) + nota" --> RA --> AN
   RA <--> R
 ```
@@ -106,6 +105,7 @@ src/
 | Ciudad no encontrada | "No encontramos …. Probá con otro nombre o sumá el país". |
 | Guardarropa vacío o insuficiente | Aviso en el Estudio + lista de lo que falta, con "Detectar prendas en una foto" / "Agregar prenda". |
 | Ningún conjunto cumple todas las reglas | Se muestra el mejor posible con la lista de reglas que no se cumplen. |
+| La IA no responde, no está configurada o llegó al tope diario | "No pudimos armar el conjunto" con el motivo: es un prototipo y el uso de la IA está acotado. No hay respaldo automático con las reglas; se puede vestir el avatar a mano. |
 | Foto muy grande | Se redimensiona a 1024 px y se recomprime a JPEG (≤ ~400 KB) en el dispositivo. Archivos que no son imagen se rechazan. |
 | localStorage / IndexedDB bloqueados | Aviso arriba de la página; la app sigue funcionando en memoria. |
 
@@ -166,7 +166,7 @@ La función queda **apagada** si falta alguna de estas variables. La app sigue f
 | `ANTHROPIC_API_KEY` | Sí | API key de Anthropic. Usá una key propia del proyecto, en un workspace separado, con crédito prepago chico y sin recarga automática (es el tope de gasto real). |
 | `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` (o `KV_REST_API_URL` y `KV_REST_API_TOKEN`) | Sí, en producción | Contador del tope diario compartido entre instancias. Si faltan en producción, la IA se apaga (falla cerrada). |
 | `CATALOG_DAILY_LIMIT` | No (300) | Fotos analizadas por día entre todos los usuarios. |
-| `RECOMMEND_DAILY_LIMIT` | No (500) | Recomendaciones con IA por día entre todos los usuarios. Al llegar, deciden las reglas. |
+| `RECOMMEND_DAILY_LIMIT` | No (500) | Recomendaciones con IA por día entre todos los usuarios. Al llegar, la app avisa con un mensaje. |
 
 En Vercel: Project → Settings → Environment Variables, y volvé a desplegar. Para Redis, la integración de Upstash del Marketplace de Vercel carga las variables sola.
 
@@ -182,7 +182,7 @@ Revisados el 22/11/2026 en https://open-meteo.com/en/terms y https://open-meteo.
 
 ## Privacidad
 
-No hay cuentas ni servidores con datos personales. Las prendas, fotos y conjuntos quedan solo en el navegador. **Excepción V2:** al tocar "Catalogar con IA" o "Detectar prendas", esa foto (con tu imagen, si aparecés) se envía a Anthropic a través de nuestro servidor, que no la guarda; la app lo avisa antes de enviarla. Los recortes de cada prenda se hacen en el dispositivo. Para recomendar con IA se envían los datos de las prendas (sin fotos), el clima, la ocasión y el texto del chat; la app lo avisa debajo del botón. Si la app no pudo confirmar que la IA está activa, no envía nada y recomiendan las reglas en el dispositivo. Al servidor llegan las coordenadas redondeadas a 2 decimales (~1 km), que se reenvían a Open-Meteo, y el nombre de la ciudad buscada. Ver `docs/decision-log.md`.
+No hay cuentas ni servidores con datos personales. Las prendas, fotos y conjuntos quedan solo en el navegador. **Excepción V2:** al tocar "Catalogar con IA" o "Detectar prendas", esa foto (con tu imagen, si aparecés) se envía a Anthropic a través de nuestro servidor, que no la guarda; la app lo avisa antes de enviarla. Los recortes de cada prenda se hacen en el dispositivo. Para recomendar se envían los datos de las prendas (sin fotos), el clima y el texto de "¿A dónde vas hoy?"; la app lo avisa debajo del campo, antes de enviar. Si la app no pudo confirmar que la IA está activa, no envía nada y el campo queda deshabilitado con un aviso. Al servidor llegan las coordenadas redondeadas a 2 decimales (~1 km), que se reenvían a Open-Meteo, y el nombre de la ciudad buscada. Ver `docs/decision-log.md`.
 
 ## Documentación
 
