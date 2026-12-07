@@ -2,7 +2,7 @@
 
 @AGENTS.md
 
-Style assistant prototype (MBA project, UCEMA), now V2. Next.js App Router + TypeScript (strict) + Tailwind v4. No backend beyond route handlers, no database, no login. Paid API calls (Claude Haiku 5.5): AI cataloging / garment detection (`/api/catalog`) and AI outfit picking (`/api/recommend`). Rules still build every candidate outfit.
+Style assistant prototype (MBA project, UCEMA), final delivered version. Next.js App Router + TypeScript (strict) + Tailwind v4. No backend beyond route handlers, no database, no login. Paid API calls (Claude Haiku 5.5): AI cataloging / garment detection (`/api/catalog`) and AI outfit picking (`/api/recommend`). Rules build every candidate outfit; the AI always makes the final pick.
 
 ## Languages
 - **User-facing text: Spanish (Río de la Plata), voseo** ("elegí", "agregá", "tenés", "probá otra"). Short, warm, no hype.
@@ -11,7 +11,7 @@ Style assistant prototype (MBA project, UCEMA), now V2. Next.js App Router + Typ
 
 ## Status labeling (graded by the course)
 Working is the default and has **no badge** on screens. Use `StatusBadge` (`src/components/StatusBadge.tsx`) only for `comingSoon` → "Próximamente": a visible concept that does nothing (disabled or shows a toast). There is no "Simulado" state anymore.
-- If AI is not configured or unreachable, show an error message (`copy.garmentForm.aiNote`, `copy.studio.chat.aiUnavailable`) and keep the manual path working; never a badge.
+- If AI is not configured or unreachable, show an error message (`copy.garmentForm.aiNote`, `copy.studio.error.*`) and keep the manual path working; never a badge.
 - There is no sample wardrobe: users always load their own clothes. `src/lib/recommendation/testWardrobe.ts` is a test fixture only.
 The `/about` page lists every capability, including the working ones, with its state.
 
@@ -22,7 +22,8 @@ When you add, change or promote a feature, update **both** its badge and the cap
 src/app/            routes (/, /wardrobe, /saved, /shopping, /about) and /api/weather, /api/geocode
 src/components/     UI; studio/ and wardrobe/ hold screen-specific pieces
 src/copy/es-AR.ts   all user-facing copy
-src/lib/recommendation/  pure scoring rules + RuleBasedRecommender (no React imports)
+src/lib/recommendation/  pure scoring rules, candidate pool, LlmRecommender (no React imports)
+src/lib/avatar/     2D avatar: SVG geometry, garment layers and patterns, settings, last worn outfit
 src/lib/weather/    Open-Meteo URL builders/parsers, client fetchers, useWeather hook, manual fallback
 src/lib/storage/    localStorage store (memory fallback), IndexedDB photos (memory fallback)
 src/lib/image/      client-side photo resize/compression
@@ -35,8 +36,9 @@ docs/decision-log.md  append an entry for every relevant technical decision
 
 ## Recommendation engine
 - UI depends only on `OutfitRecommender` (`src/lib/recommendation/types.ts`), obtained via `getRecommender()` in `src/lib/recommendation/index.ts`.
-- `LlmRecommender` (V2) posts to `/api/recommend`: the server runs the rules, sends the top 15 candidates (short ids, no garment ids, no photos) to Claude, and `applyAiPicks` keeps only valid candidate ids. Any failure falls back to the rules, and the result says which engine answered (`engine`, `fallbackReason`).
-- `getRecommender({ ai })`: pass `ai: true` only after the UI confirmed AI is enabled and showed the notice of what is sent.
+- `LlmRecommender` is the only engine. It posts to `/api/recommend`: the server runs the rules once per occasion, keeps up to 3 varied candidates each (15 total; short ids, no garment ids, no photos), and Claude picks the occasion and up to 2 outfits. `applyAiPicks` keeps only valid candidate ids.
+- There is no rules fallback: any AI failure returns a `RecommendationFailure` and the UI shows `copy.studio.error.*` and offers dressing the avatar by hand.
+- Call `getRecommender().recommend` only after the UI confirmed AI is enabled and showed the notice of what is sent.
 - Keep rules pure and deterministic (inject `now`). Add a test for every new rule or edge case.
 
 ## Commands

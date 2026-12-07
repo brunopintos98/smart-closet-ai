@@ -1,8 +1,8 @@
-# Smart Closet AI · Prototipo V2
+# Smart Closet AI · Prototipo final
 
 Asistente de estilo que te ayuda a decidir **qué ponerte hoy con la ropa que ya tenés**, según la ocasión y el clima del día.
 
-Proyecto de MBA (Product, Technology & Operations 4.0, UCEMA). Es un prototipo: lo que se ve funciona de verdad, salvo lo marcado como "Próximamente". Dentro de la app se marca lo simulado y lo que todavía no existe ("Próximamente"); lo que funciona no lleva etiqueta. La página **Sobre este prototipo** (`/about`) tiene la lista completa.
+Proyecto de MBA (Product, Technology & Operations 4.0, UCEMA). Esta es la versión final del prototipo: lo que se ve funciona de verdad, salvo lo marcado como "Próximamente" (ideas visibles que todavía no hacen nada); lo que funciona no lleva etiqueta. La página **Sobre este prototipo** (`/about`) tiene la lista completa.
 
 **Usuario objetivo:** alguien que a la mañana, antes de salir, pierde tiempo eligiendo qué ponerse y termina usando siempre lo mismo.
 
@@ -16,20 +16,20 @@ En las pantallas, lo que funciona no lleva etiqueta (es lo normal). Solo se marc
 | Clima del día | Píldora arriba a la derecha del Estudio (temperatura, lluvia y ciudad); al tocarla se abre el detalle: mínima/máxima, cambio de ciudad y modo manual. Vía Open-Meteo. Usa la temperatura de la mañana (7-11 h) y de la tarde (13-18 h), no solo la actual. |
 | Ubicación | Geolocalización del navegador. Si la rechazás o falla, usa Buenos Aires y podés buscar otra ciudad. |
 | Clima manual | Si Open-Meteo no responde, aparece "No pudimos traer el clima" y cargás temperatura y lluvia a mano. La recomendación sigue andando. |
-| ¿A dónde vas hoy? (V5) | Un solo campo de texto debajo del título. Escribís tu plan y la IA decide la ocasión (oficina, casual, cena, deporte o evento formal) y viste al avatar. Sin texto, arma uno para un día normal. No hay más botones de ocasión. |
+| ¿A dónde vas hoy? | Un solo campo de texto debajo del título. Escribís tu plan y la IA decide la ocasión (oficina, casual, cena, deporte o evento formal) y viste al avatar. Sin texto, arma uno para un día normal. No hay botones de ocasión. |
 | Por qué este conjunto | Motivos en lenguaje simple ("Sumamos blazer azul marino porque a las 9 h hacen 11 °C"). Si ningún conjunto cumple todas las reglas, muestra el mejor posible y aclara qué regla no se cumple. |
-| Avatar en el Estudio (V4) | Lo primero que ves: un avatar ilustrado (SVG, sin fotos ni IA) se pone el conjunto con los colores de tus prendas. "Ver sin abrigo" muestra lo de abajo. "Cambiar prendas" y "Guardar" están debajo del avatar, y las fotos reales de cada prenda, más abajo. |
-| Vestir el avatar a mano (V4) | "Cambiar prendas" o "Elegir las prendas yo" abre tu ropa por categoría; cada toque viste o desviste al avatar. Una prenda entera reemplaza arriba y abajo. Se guarda como cualquier conjunto. |
-| El avatar recuerda lo que tiene puesto (V4) | Al volver, el avatar sigue vestido con el último conjunto (recomendado o armado a mano). Si es de otro día lo marca ("Del sábado 5"). Si borraste una de esas prendas, vuelve a aparecer sin ropa. |
-| Personalizar el avatar (V4) | Tono de piel, pelo, color de pelo y contextura, desde el perfil o el botón de paleta del avatar. Las prendas se ajustan solas a la contextura. Se guarda solo en el navegador; "Borrar mis datos" lo vuelve al original. |
-| Dos opciones para probar (V5) | Si la IA encuentra dos conjuntos que van, aparecen como miniaturas al costado del avatar; un toque le pone uno u otro. |
+| Avatar en el Estudio | Lo primero que ves: un avatar ilustrado (SVG, sin fotos ni IA) se pone el conjunto con los colores de tus prendas. "Ver sin abrigo" muestra lo de abajo. "Cambiar prendas" y "Guardar" están debajo del avatar, y las fotos reales de cada prenda, más abajo. |
+| Vestir el avatar a mano | "Cambiar prendas" o "Elegir las prendas yo" abre tu ropa por categoría; cada toque viste o desviste al avatar. Una prenda entera reemplaza arriba y abajo. Se guarda como cualquier conjunto. |
+| El avatar recuerda lo que tiene puesto | Al volver, el avatar sigue vestido con el último conjunto (recomendado o armado a mano). Si es de otro día lo marca ("Del sábado 5"). Si borraste una de esas prendas, vuelve a aparecer sin ropa. |
+| Personalizar el avatar | Tono de piel, pelo, color de pelo y contextura, desde el perfil o el botón de paleta del avatar. Las prendas se ajustan solas a la contextura. Se guarda solo en el navegador; "Borrar mis datos" lo vuelve al original. |
+| Dos opciones para probar | Si la IA encuentra dos conjuntos que van, aparecen como miniaturas al costado del avatar; un toque le pone uno u otro. |
 | Guardarropa | Tu ropa: alta con foto (cámara o galería, a mano o detectada con IA), filtros por categoría, detalle de cada prenda (tu foto + la ilustración de la app y todos sus datos), edición y borrado. Arranca vacío: no hay guardarropa de muestra. |
 | Guardados | Conjuntos con fecha, ocasión, clima del día y una miniatura del avatar con ese conjunto. Se pueden borrar. |
-| Diseño de la prenda (V4) | Liso, rayas, cuadros, lunares o estampado. Se elige en el formulario o lo completa la IA al catalogar; las ilustraciones y el avatar lo dibujan. |
+| Diseño de la prenda | Liso, rayas, cuadros, lunares o estampado. Se elige en el formulario o lo completa la IA al catalogar; las ilustraciones y el avatar lo dibujan. |
 | Borrar mis datos | Desde el perfil, borra prendas, fotos y conjuntos del navegador, y vuelve el avatar al original. |
-| Catalogar con IA (V2) | En el formulario de prenda, Claude Haiku 5.5 completa los datos a partir de la foto; el usuario revisa antes de guardar. Requiere configuración (ver abajo); si falta, la app muestra un mensaje y se completa a mano. |
-| Recomendación con IA (V2, cambia en V5) | Las reglas (arriba + abajo + calzado, o prenda entera + calzado, y abrigo si hace frío o llueve) arman hasta 3 conjuntos variados por ocasión, 15 en total. Claude Haiku 5.5 lee lo que escribiste, elige la ocasión y los 2 mejores, con una explicación en voseo. Siempre decide la IA: si falla o llega al tope diario, la app muestra un mensaje que explica qué pasó (es un prototipo con uso acotado de la IA) y se puede vestir el avatar a mano. |
-| Detectar prendas en una foto (V2) | Subís una foto con la ropa puesta (por ejemplo, frente al espejo) y la IA detecta cada prenda con un recorte aproximado. Elegís cuáles agregar. Misma configuración que "Catalogar con IA". |
+| Catalogar con IA | En el formulario de prenda, Claude Haiku 5.5 completa los datos a partir de la foto; el usuario revisa antes de guardar. Requiere configuración (ver abajo); si falta, la app muestra un mensaje y se completa a mano. |
+| Recomendación con IA | Las reglas (arriba + abajo + calzado, o prenda entera + calzado, y abrigo si hace frío o llueve) arman hasta 3 conjuntos variados por ocasión, 15 en total. Claude Haiku 5.5 lee lo que escribiste, elige la ocasión y los 2 mejores, con una explicación en voseo. Siempre decide la IA: si falla o llega al tope diario, la app muestra un mensaje que explica qué pasó (es un prototipo con uso acotado de la IA) y se puede vestir el avatar a mano. |
+| Detectar prendas en una foto | Subís una foto con la ropa puesta (por ejemplo, frente al espejo) y la IA detecta cada prenda con un recorte aproximado. Elegís cuáles agregar. Misma configuración que "Catalogar con IA". |
 
 ### 🟣 Próximamente (visible, no funcional)
 - Asistente de compras por talle, color y presupuesto (sección Compras; el botón "Avisame cuando esté" solo muestra un mensaje y no guarda nada).
@@ -38,7 +38,7 @@ En las pantallas, lo que funciona no lleva etiqueta (es lo normal). Solo se marc
 
 ## Cómo funciona la recomendación
 
-Funciones puras en `src/lib/recommendation/`, detrás de la interfaz `OutfitRecommender`. Desde V5 la única implementación es `LlmRecommender`: el servidor corre las reglas una vez por ocasión, se queda con hasta 3 conjuntos variados de cada una y Claude Haiku 5.5 elige la ocasión y los 2 mejores. Las reglas no responden solas. Cada conjunto candidato recibe un puntaje de 0 a 100:
+Funciones puras en `src/lib/recommendation/`, detrás de la interfaz `OutfitRecommender`. La única implementación es `LlmRecommender`: el servidor corre las reglas una vez por ocasión, se queda con hasta 3 conjuntos variados de cada una y Claude Haiku 5.5 elige la ocasión y los 2 mejores. Las reglas no responden solas. Cada conjunto candidato recibe un puntaje de 0 a 100:
 
 | Regla | Peso | Qué mira |
 |---|---|---|
@@ -80,7 +80,7 @@ flowchart LR
 
 - **Sin backend propio ni base de datos.** Todo lo del usuario queda en el navegador.
 - **Route handlers como proxy de Open-Meteo:** el cliente nunca llama directo a la API externa. Ahí se aplican timeout, validación, redondeo de coordenadas (~1 km) y cache (en memoria por instancia + `Cache-Control: s-maxage` para el CDN).
-- **Punto de extensión para V2:** `getRecommender()` en `src/lib/recommendation/index.ts` es el único lugar donde se elige el motor.
+- **Punto de extensión:** `getRecommender()` en `src/lib/recommendation/index.ts` es el único lugar donde se elige el motor.
 
 ```
 src/
@@ -121,7 +121,7 @@ npm install
 npm run dev
 ```
 
-Abrí http://localhost:3000. No hace falta ninguna variable de entorno para la app base. Para "Catalogar con IA" en local alcanza con `ANTHROPIC_API_KEY` en `.env.local` (en desarrollo el tope diario se cuenta en memoria).
+Abrí http://localhost:3000. Sin variables de entorno la app abre y podés cargar ropa a mano y vestir el avatar, pero no recomienda ni cataloga. Para las funciones con IA en local alcanza con `ANTHROPIC_API_KEY` en `.env.local` (en desarrollo el tope diario se cuenta en memoria).
 
 ```bash
 npm test
@@ -140,8 +140,9 @@ npm run build
 **Desde la web (recomendado):**
 1. Entrá a https://vercel.com/new e iniciá sesión con GitHub.
 2. Elegí **Import** en el repo `smart-closet-ai`. Si es privado y no aparece, tocá "Adjust GitHub App Permissions" y dale acceso a ese repo.
-3. Vercel detecta Next.js solo. No cambies nada: sin variables de entorno, build `next build`, output por defecto.
-4. Tocá **Deploy**. Cada push a `main` vuelve a desplegar.
+3. Vercel detecta Next.js solo: build `next build`, output por defecto.
+4. Cargá las variables de [Configuración de la IA](#configuración-de-la-ia-catalogar-detectar-prendas-y-recomendar). Sin ellas la app despliega igual, pero no recomienda.
+5. Tocá **Deploy**. Cada push a `main` vuelve a desplegar.
 
 **Desde la terminal:**
 
@@ -157,9 +158,9 @@ vercel
 vercel --prod
 ```
 
-## Configuración de la IA (V2): catalogar, detectar prendas y recomendar
+## Configuración de la IA: catalogar, detectar prendas y recomendar
 
-La función queda **apagada** si falta alguna de estas variables. La app sigue funcionando con carga manual.
+La IA queda **apagada** si falta alguna de estas variables. La app sigue abriendo: se carga la ropa a mano y se viste el avatar a mano, pero no hay recomendación.
 
 | Variable | Obligatoria | Qué es |
 |---|---|---|
@@ -170,7 +171,7 @@ La función queda **apagada** si falta alguna de estas variables. La app sigue f
 
 En Vercel: Project → Settings → Environment Variables, y volvé a desplegar. Para Redis, la integración de Upstash del Marketplace de Vercel carga las variables sola.
 
-**Protecciones contra abuso:** (1) tope de gasto con crédito prepago en Anthropic; (2) tope diario global reservado antes de cada llamada; (4) solo JPEG de hasta 600 KB y 1100 px, instrucciones fijas sin texto del usuario y respuesta acotada a 3.000 tokens; (6) la key vive solo en el servidor. Costo estimado: ~US$ 0,0005 a 0,001 por foto, con un peor caso de ~US$ 0,0017 (logs `catalog: usage`). Recomendación: solo texto, ~US$ 0,0005 a 0,001, peor caso ~US$ 0,0012 (logs `recommend: usage`).
+**Protecciones contra abuso:** (1) tope de gasto con crédito prepago en Anthropic; (2) tope diario global reservado antes de cada llamada; (3) solo JPEG de hasta 600 KB y 1100 px, instrucciones fijas sin texto del usuario y respuesta acotada a 3.000 tokens; (4) la key vive solo en el servidor. Costo estimado: ~US$ 0,0005 a 0,001 por foto, con un peor caso de ~US$ 0,0017 (logs `catalog: usage`). Recomendación: solo texto, ~US$ 0,0005 a 0,001, peor caso ~US$ 0,0012 (logs `recommend: usage`).
 
 ## Open-Meteo: términos de uso
 
@@ -182,7 +183,7 @@ Revisados el 22/11/2026 en https://open-meteo.com/en/terms y https://open-meteo.
 
 ## Privacidad
 
-No hay cuentas ni servidores con datos personales. Las prendas, fotos y conjuntos quedan solo en el navegador. **Excepción V2:** al tocar "Catalogar con IA" o "Detectar prendas", esa foto (con tu imagen, si aparecés) se envía a Anthropic a través de nuestro servidor, que no la guarda; la app lo avisa antes de enviarla. Los recortes de cada prenda se hacen en el dispositivo. Para recomendar se envían los datos de las prendas (sin fotos), el clima y el texto de "¿A dónde vas hoy?"; la app lo avisa debajo del campo, antes de enviar. Si la app no pudo confirmar que la IA está activa, no envía nada y el campo queda deshabilitado con un aviso. Al servidor llegan las coordenadas redondeadas a 2 decimales (~1 km), que se reenvían a Open-Meteo, y el nombre de la ciudad buscada. Ver `docs/decision-log.md`.
+No hay cuentas ni servidores con datos personales. Las prendas, fotos y conjuntos quedan solo en el navegador. **Excepción, funciones con IA:** al tocar "Catalogar con IA" o "Detectar prendas", esa foto (con tu imagen, si aparecés) se envía a Anthropic a través de nuestro servidor, que no la guarda; la app lo avisa antes de enviarla. Los recortes de cada prenda se hacen en el dispositivo. Para recomendar se envían los datos de las prendas (sin fotos), el clima y el texto de "¿A dónde vas hoy?"; la app lo avisa debajo del campo, antes de enviar. Si la app no pudo confirmar que la IA está activa, no envía nada y el campo queda deshabilitado con un aviso. Al servidor llegan las coordenadas redondeadas a 2 decimales (~1 km), que se reenvían a Open-Meteo, y el nombre de la ciudad buscada. Ver `docs/decision-log.md`.
 
 ## Documentación
 

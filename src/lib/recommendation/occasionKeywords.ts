@@ -1,7 +1,8 @@
 import type { Occasion } from "@/types/wardrobe";
 
 /**
- * V1 "chat": keyword matching only, no language model. Checked in order, so
+ * Keyword matching, no language model. Used to guess the occasion when the
+ * wardrobe is insufficient and the AI is not called. Checked in order, so
  * more specific occasions (formal events) win over generic ones.
  */
 const KEYWORDS: ReadonlyArray<readonly [Occasion, readonly string[]]> = [

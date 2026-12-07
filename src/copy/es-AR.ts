@@ -468,7 +468,7 @@ export const copy = {
     eyebrow: "Sobre este prototipo",
     title: "Qué funciona y qué viene",
     intro:
-      "Smart Closet AI V1 es un prototipo de un proyecto de MBA (Product, Technology & Operations 4.0, UCEMA). Cada función está etiquetada con su estado.",
+      "Smart Closet AI es el prototipo final de un proyecto de MBA (Product, Technology & Operations 4.0, UCEMA). Acá está cada función con su estado.",
     legendTitle: "Cómo leer las etiquetas",
     noLabel: "Sin etiqueta",
     legend: {

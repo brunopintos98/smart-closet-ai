@@ -27,7 +27,7 @@ export type Reason =
   | { code: "sameColorFamily" }
   | { code: "goodContrast" }
   | { code: "notWornRecently" }
-  /** Reserved for V2: an LLM can return its own explanation. */
+  /** The AI's own explanation, already validated by `applyAiPicks`. */
   | { code: "freeText"; text: string };
 
 export type RuleId =
