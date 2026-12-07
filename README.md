@@ -18,6 +18,7 @@ En las pantallas, lo que funciona no lleva etiqueta (es lo normal). Solo se marc
 | Clima manual | Si Open-Meteo no responde, aparece "No pudimos traer el clima" y cargás temperatura y lluvia a mano. La recomendación sigue andando. |
 | Armame un conjunto | Motor de reglas: arriba + abajo + calzado (o prenda entera + calzado), y abrigo si hace frío o llueve. |
 | Por qué este conjunto | Motivos en lenguaje simple ("Sumamos blazer azul marino porque a las 9 h hacen 11 °C"). Si ningún conjunto cumple todas las reglas, muestra el mejor posible y aclara qué regla no se cumple. |
+| Avatar en el Estudio (V4) | Lo primero que ves: un avatar ilustrado (SVG, sin fotos ni IA) se pone el conjunto con los colores de tus prendas. "Ver sin abrigo" muestra lo de abajo. "Probá otra" y "Guardar" están debajo del avatar, y las fotos reales de cada prenda, más abajo. |
 | Probá otra | Siguiente mejor opción, sin repetir y cambiando al menos dos prendas cuando se puede. |
 | Guardarropa | Tu ropa: alta con foto (cámara o galería, a mano o detectada con IA), filtros por categoría, detalle de cada prenda (tu foto + la ilustración de la app y todos sus datos), edición y borrado. Arranca vacío: no hay guardarropa de muestra. |
 | Guardados | Conjuntos con fecha, ocasión y clima del día. Se pueden borrar. |
@@ -29,7 +30,7 @@ En las pantallas, lo que funciona no lleva etiqueta (es lo normal). Solo se marc
 
 ### 🟣 Próximamente (visible, no funcional)
 - Asistente de compras por talle, color y presupuesto (sección Compras; el botón "Avisame cuando esté" solo muestra un mensaje y no guarda nada).
-- Avatar con tus medidas, iniciar sesión y sincronizar entre dispositivos (perfil, arriba a la derecha).
+- Personalizar el avatar, iniciar sesión y sincronizar entre dispositivos (perfil, arriba a la derecha).
 - Compartir conjunto.
 
 ## Cómo funciona la recomendación

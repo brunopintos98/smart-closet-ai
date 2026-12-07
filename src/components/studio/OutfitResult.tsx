@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, Check, Info, RefreshCw, Share2, Sparkles, TriangleAlert } from "lucide-react";
+import { Check, Info, Share2, Sparkles, TriangleAlert } from "lucide-react";
 import { copy, formatReason, formatViolation } from "@/copy/es-AR";
 import type { AiFallbackReason, RecommendationEngine } from "@/lib/recommendation";
 import type { OutfitPieces, ScoredOutfit } from "@/types/outfit";
@@ -13,26 +13,17 @@ import { useToast } from "../Toast";
 
 const ORDER: (keyof OutfitPieces)[] = ["outerwear", "top", "onePiece", "bottom", "footwear"];
 
+/** Details under the avatar: the actual garments (photos), why, and warnings. */
 export function OutfitResult({
   outfit,
-  position,
-  total,
-  isSaved,
   stale,
   engine,
   fallbackReason,
-  onTryAnother,
-  onSave,
 }: {
   engine: RecommendationEngine;
   fallbackReason?: AiFallbackReason;
   outfit: ScoredOutfit;
-  position: number;
-  total: number;
-  isSaved: boolean;
   stale: boolean;
-  onTryAnother: () => void;
-  onSave: () => void;
 }) {
   const toast = useToast();
   const [detail, setDetail] = useState<Garment | null>(null);
@@ -44,7 +35,7 @@ export function OutfitResult({
   return (
     <section key={outfit.id} className="animate-rise space-y-4" aria-labelledby="outfit-title">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id="outfit-title" className="font-serif text-2xl">{copy.studio.optionCounter(position, total)}</h2>
+        <h2 id="outfit-title" className="font-serif text-2xl">{copy.studio.piecesTitle}</h2>
         <span className="text-sm text-muted">{copy.studio.match(outfit.score)}</span>
       </div>
 
@@ -61,9 +52,9 @@ export function OutfitResult({
         </p>
       )}
 
-      <ul className={`grid gap-3 ${pieces.length > 3 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
+      <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         {pieces.map(({ slot, garment }) => (
-          <li key={garment.id} className="overflow-hidden rounded-2xl bg-surface ring-1 ring-line">
+          <li key={garment.id} className="w-32 shrink-0 snap-start overflow-hidden rounded-2xl bg-surface ring-1 ring-line">
             <button
               type="button"
               className="block w-full text-left transition hover:bg-sand/50"
@@ -106,15 +97,6 @@ export function OutfitResult({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-2">
-        <button type="button" className="btn btn-secondary" onClick={onTryAnother} disabled={total < 2}>
-          <RefreshCw className="size-4" /> {copy.studio.tryAnother}
-        </button>
-        <button type="button" className="btn btn-primary" onClick={onSave} disabled={isSaved}>
-          {isSaved ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}
-          {isSaved ? copy.studio.saved : copy.studio.save}
-        </button>
-      </div>
       <button
         type="button"
         className="btn btn-ghost w-full justify-center text-sm text-muted"

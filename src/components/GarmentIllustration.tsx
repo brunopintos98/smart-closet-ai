@@ -1,26 +1,13 @@
 import type { ColorId, GarmentCategory, GarmentKind } from "@/types/wardrobe";
 import { COLORS } from "@/lib/recommendation/colors";
+import { DEFAULT_KIND } from "@/lib/avatar/kinds";
+
+export { KINDS_BY_CATEGORY } from "@/lib/avatar/kinds";
 
 /**
  * Flat SVG drawings per garment type, tinted with the garment color.
  * Original artwork: no third-party photos or brands.
  */
-const DEFAULT_KIND: Record<GarmentCategory, GarmentKind> = {
-  top: "tshirt",
-  bottom: "pants",
-  outerwear: "jacket",
-  footwear: "sneakers",
-  onePiece: "dress",
-};
-
-export const KINDS_BY_CATEGORY: Record<GarmentCategory, GarmentKind[]> = {
-  top: ["tshirt", "shirt", "sweater"],
-  bottom: ["pants", "jeans", "skirt", "shorts"],
-  outerwear: ["jacket", "blazer", "coat", "raincoat"],
-  footwear: ["sneakers", "boots", "loafers", "heels"],
-  onePiece: ["dress"],
-};
-
 const BODY: Record<GarmentKind, string> = {
   tshirt: "M32 18 L43 14 Q50 22 57 14 L68 18 L86 32 L77 43 L69 38 L69 86 L31 86 L31 38 L23 43 L14 32 Z",
   shirt: "M33 16 L44 12 L50 20 L56 12 L67 16 L81 27 L87 72 L78 74 L71 41 L71 88 L29 88 L29 41 L22 74 L13 72 L19 27 Z",

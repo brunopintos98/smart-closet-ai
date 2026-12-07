@@ -16,6 +16,8 @@ import { ColdStartNotice } from "./ColdStartNotice";
 import { OccasionChat } from "./OccasionChat";
 import { OccasionPicker } from "./OccasionPicker";
 import { OutfitResult } from "./OutfitResult";
+import { AvatarStage } from "../avatar/AvatarStage";
+import { DEFAULT_AVATAR } from "@/lib/avatar/settings";
 
 function weatherKey(w: WeatherSnapshot | null): string {
   if (!w) return "none";
@@ -122,16 +124,20 @@ export function StudioScreen() {
   };
 
   const position = generated?.result.status === "ok" && current ? generated.result.outfits.indexOf(current) + 1 : 0;
+  const stale = !!generated && generated.key !== inputKey;
+  // Pinned while it is the next step; once an outfit is up to date, the
+  // avatar's own actions take over and the button goes back in the flow.
+  const pinButton = generated?.result.status !== "ok" || stale;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <header className="space-y-2">
         <div className="flex items-center justify-between gap-3">
           <p className="eyebrow">{copy.studio.eyebrow}</p>
           <WeatherChip weather={weather} />
         </div>
-        <h1 className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl">{copy.studio.title}</h1>
-        <p className="max-w-prose text-muted">{copy.studio.subtitle}</p>
+        <h1 className="font-serif text-3xl leading-tight tracking-tight sm:text-5xl">{copy.studio.title}</h1>
+        <p className="hidden max-w-prose text-muted sm:block">{copy.studio.subtitle}</p>
       </header>
 
       {garments.length === 0 && (
@@ -149,6 +155,24 @@ export function StudioScreen() {
         </section>
       )}
 
+      <AvatarStage
+        outfit={generated?.result.status === "ok" ? current : null}
+        position={position}
+        total={generated?.result.status === "ok" ? generated.result.outfits.length : 0}
+        busy={busy}
+        settings={DEFAULT_AVATAR}
+        caption={
+          garments.length === 0
+            ? copy.studio.avatar.emptyWardrobe
+            : generated?.result.status === "insufficient"
+              ? copy.studio.avatar.insufficient
+              : copy.studio.avatar.empty
+        }
+        isSaved={isSaved}
+        onTryAnother={tryAnother}
+        onSave={save}
+      />
+
       <OccasionChat aiEnabled={aiEnabled} note={note} onNoteChange={setNote} onDetected={changeOccasion} />
       <OccasionPicker value={occasion} onChange={changeOccasion} />
 
@@ -162,19 +186,16 @@ export function StudioScreen() {
       {generated?.result.status === "ok" && current && (
         <OutfitResult
           outfit={current}
-          position={position}
-          total={generated.result.outfits.length}
-          isSaved={isSaved}
-          stale={generated.key !== inputKey}
+          stale={stale}
           engine={generated.result.engine}
           fallbackReason={generated.result.fallbackReason}
-          onTryAnother={tryAnother}
-          onSave={save}
         />
       )}
 
-      {/* Sticks above the bottom nav on phones so the main action is always at hand. */}
-      <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 -mx-4 space-y-2 bg-paper/90 px-4 pb-3 pt-3 backdrop-blur sm:bottom-0">
+      {/* When pinned, sticks above the bottom nav on phones. */}
+      <div
+        className={`space-y-2 ${pinButton ? "sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 -mx-4 bg-paper/90 px-4 py-3 backdrop-blur sm:bottom-0" : ""}`}
+      >
         <button
           type="button"
           className="btn btn-primary w-full py-4 text-base shadow-lg shadow-ink/10"
