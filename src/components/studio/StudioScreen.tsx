@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { Loader2, Plus, ScanSearch, Sparkles } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { copy } from "@/copy/es-AR";
 import { fetchRecommendEnabled, getRecommender, pickNextOutfit, type RecommendationResult } from "@/lib/recommendation";
-import { newId, savedOutfitsStore, useMyGarments, useSavedOutfits } from "@/lib/store/appStore";
+import { newId, savedOutfitsStore, useAvatarSettings, useMyGarments, useSavedOutfits } from "@/lib/store/appStore";
 import { useWeather } from "@/lib/weather/useWeather";
 import type { SavedOutfit, ScoredOutfit } from "@/types/outfit";
 import type { Occasion } from "@/types/wardrobe";
@@ -17,7 +17,7 @@ import { OccasionChat } from "./OccasionChat";
 import { OccasionPicker } from "./OccasionPicker";
 import { OutfitResult } from "./OutfitResult";
 import { AvatarStage } from "../avatar/AvatarStage";
-import { DEFAULT_AVATAR } from "@/lib/avatar/settings";
+import { AvatarEditorSheet } from "../avatar/AvatarEditorSheet";
 
 function weatherKey(w: WeatherSnapshot | null): string {
   if (!w) return "none";
@@ -38,6 +38,9 @@ export function StudioScreen() {
   const weather = useWeather();
   const garments = useMyGarments();
   const saved = useSavedOutfits();
+  const avatar = useAvatarSettings();
+  const [editingAvatar, setEditingAvatar] = useState(false);
+  const closeAvatarEditor = useCallback(() => setEditingAvatar(false), []);
 
   const [occasion, setOccasion] = useState<Occasion>("office");
   const [generated, setGenerated] = useState<Generated | null>(null);
@@ -160,7 +163,7 @@ export function StudioScreen() {
         position={position}
         total={generated?.result.status === "ok" ? generated.result.outfits.length : 0}
         busy={busy}
-        settings={DEFAULT_AVATAR}
+        settings={avatar}
         caption={
           garments.length === 0
             ? copy.studio.avatar.emptyWardrobe
@@ -171,7 +174,9 @@ export function StudioScreen() {
         isSaved={isSaved}
         onTryAnother={tryAnother}
         onSave={save}
+        onCustomize={() => setEditingAvatar(true)}
       />
+      <AvatarEditorSheet open={editingAvatar} onClose={closeAvatarEditor} />
 
       <OccasionChat aiEnabled={aiEnabled} note={note} onNoteChange={setNote} onDetected={changeOccasion} />
       <OccasionPicker value={occasion} onChange={changeOccasion} />

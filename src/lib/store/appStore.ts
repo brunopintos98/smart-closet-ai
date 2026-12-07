@@ -5,6 +5,7 @@ import { createPersistentStore, type PersistentStore } from "@/lib/storage/local
 import type { SavedOutfit } from "@/types/outfit";
 import type { Garment } from "@/types/wardrobe";
 import type { WeatherLocation } from "@/types/weather";
+import { DEFAULT_AVATAR, isAvatarSettings, type AvatarSettings } from "@/lib/avatar/settings";
 
 const KEY_PREFIX = "smart-closet:v1:";
 
@@ -19,6 +20,10 @@ function useStore<T>(store: PersistentStore<T>): T {
 
 export const useMyGarments = () => useStore(garmentsStore);
 export const useSavedOutfits = () => useStore(savedOutfitsStore);
+
+/** How the avatar looks; device only, never sent anywhere. */
+export const avatarStore = createPersistentStore<AvatarSettings>(`${KEY_PREFIX}avatar`, DEFAULT_AVATAR, isAvatarSettings);
+export const useAvatarSettings = () => useStore(avatarStore);
 
 
 export function newId(prefix: string): string {

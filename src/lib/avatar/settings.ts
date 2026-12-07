@@ -56,3 +56,11 @@ export function parseAvatarSettings(value: unknown): AvatarSettings {
     body: isOneOf(BODY_SHAPES, v.body) ? v.body : DEFAULT_AVATAR.body,
   };
 }
+
+/** True only for a complete, valid settings object (as written by the app). */
+export function isAvatarSettings(value: unknown): value is AvatarSettings {
+  if (!value || typeof value !== "object") return false;
+  const parsed = parseAvatarSettings(value);
+  const v = value as Record<string, unknown>;
+  return (Object.keys(parsed) as (keyof AvatarSettings)[]).every((k) => v[k] === parsed[k]);
+}

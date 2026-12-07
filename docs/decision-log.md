@@ -140,3 +140,9 @@ Formato: fecha · decisión · motivo · alternativas descartadas.
 - **Costo aceptado:** el avatar no reproduce estampados ni el corte real de la prenda; muestra tipo y color. Las fotos reales siguen debajo, en "Lo que llevás".
 - **Sin cara:** el avatar no tiene rasgos a propósito, para que cualquiera pueda verse en él.
 - **Botón principal:** "Armame un conjunto" queda fijo abajo solo mientras es el próximo paso (sin conjunto o con el conjunto desactualizado). Con un conjunto al día, "Probá otra" y "Guardar" pasan al pie del avatar.
+
+### 26. Personalización del avatar sin medidas ni fotos
+- **Decisión:** el perfil (y el botón de paleta del avatar) permite elegir tono de piel (5), peinado (4), color de pelo (5) y contextura (3: recta, con curvas, hombros anchos). Se guarda en `localStorage` (`smart-closet:v1:avatar`); "Borrar mis datos" lo vuelve al original. Los cambios se ven al tocarlos, sin botón de guardar.
+- **Motivo:** que la persona se reconozca en el avatar sin pedirle medidas ni una foto. Las contexturas son neutras y no se asumen por la ropa que tiene la persona.
+- **Reemplaza:** "Avatar con tus medidas" (Próximamente). Con tres contexturas el avatar no usa medidas reales, así que se renombra "Tu avatar" para no prometer de más.
+- **Nada sale del dispositivo:** no hace falta aviso previo ni cambiar `copy.about.privacy`.

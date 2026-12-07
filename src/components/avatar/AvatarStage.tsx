@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, Layers, RefreshCw } from "lucide-react";
+import { Bookmark, BookmarkCheck, Layers, Palette, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { copy } from "@/copy/es-AR";
 import { avatarLayers } from "@/lib/avatar/layers";
@@ -22,6 +22,7 @@ export function AvatarStage({
   isSaved,
   onTryAnother,
   onSave,
+  onCustomize,
 }: {
   outfit: ScoredOutfit | null;
   position: number;
@@ -33,6 +34,7 @@ export function AvatarStage({
   isSaved: boolean;
   onTryAnother: () => void;
   onSave: () => void;
+  onCustomize: () => void;
 }) {
   // Remembers which outfit had its outer layer hidden, so a new outfit
   // always starts fully dressed without an effect.
@@ -48,13 +50,23 @@ export function AvatarStage({
       aria-label={copy.studio.avatar.region}
     >
       <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 p-3">
-        {outfit ? (
-          <span className="rounded-full bg-paper/90 px-3 py-1 text-xs font-medium ring-1 ring-line">
-            {copy.studio.optionCounter(position, total)}
-          </span>
-        ) : (
-          <span />
-        )}
+        <div className="flex items-center gap-1.5">
+          {outfit && (
+            <span className="rounded-full bg-paper/90 px-3 py-1 text-xs font-medium ring-1 ring-line">
+              {copy.studio.optionCounter(position, total)}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={onCustomize}
+            className="flex items-center gap-1.5 rounded-full bg-paper/90 px-2.5 py-1 text-xs ring-1 ring-line transition hover:bg-sand"
+            aria-label={copy.avatarEditor.customize}
+            title={copy.avatarEditor.customize}
+          >
+            <Palette className="size-3.5" />
+            {!outfit && copy.avatarEditor.customize}
+          </button>
+        </div>
         {hasOuterwear && outfit && (
           <button
             type="button"

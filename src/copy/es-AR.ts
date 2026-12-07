@@ -420,6 +420,22 @@ export const copy = {
     cleared: "Borramos tus datos de este navegador.",
   },
 
+  avatarEditor: {
+    title: "Tu avatar",
+    intro: "Elegí cómo se ve. Se guarda solo en este navegador.",
+    customize: "Personalizar",
+    done: "Listo",
+    preview: "Vista previa de tu avatar",
+    skin: "Tono de piel",
+    hair: "Pelo",
+    hairColor: "Color de pelo",
+    body: "Contextura",
+    skinLabels: { light: "Clara", lightMedium: "Clara media", medium: "Media", tan: "Morena", deep: "Oscura" },
+    hairLabels: { short: "Corto", long: "Largo", bun: "Rodete", none: "Rapado" },
+    hairColorLabels: { black: "Negro", brown: "Castaño", blond: "Rubio", red: "Colorado", gray: "Canoso" },
+    bodyLabels: { straight: "Recta", curvy: "Con curvas", broad: "Hombros anchos" },
+  },
+
   share: {
     toast: "Compartir conjuntos llega en una próxima versión.",
   },
@@ -447,6 +463,7 @@ export const copy = {
       { status: "working", name: "Recomendación con IA", detail: "Las reglas arman los mejores 15 conjuntos y Claude Haiku 5.5 elige los 3 mejores según lo que contaste, con una explicación en tus palabras. Si la IA falla o se llega al tope diario, deciden las reglas y la app lo avisa." },
       { status: "working", name: "Explicación del conjunto", detail: "Cada sugerencia dice por qué se eligió y qué regla no se cumplió, si hay alguna." },
       { status: "working", name: "Avatar en el Estudio", detail: "Un avatar ilustrado se pone el conjunto sugerido, con los colores de tus prendas. Si lleva abrigo, podés verlo con o sin él. Lo dibuja la app; no usa fotos tuyas ni IA." },
+      { status: "working", name: "Personalizar tu avatar", detail: "Tono de piel, pelo, color de pelo y contextura (recta, con curvas u hombros anchos). Desde el perfil o el botón del avatar. Se guarda solo en este navegador." },
       { status: "working", name: "Probá otra", detail: "Muestra la siguiente mejor opción sin repetir." },
       { status: "working", name: "Guardarropa", detail: "Carga de tu ropa con foto (a mano o detectada con IA), filtros, detalle de cada prenda con su foto y su ilustración, edición y borrado." },
       { status: "working", name: "Conjuntos guardados", detail: "Con fecha, ocasión y clima del día. Se pueden borrar." },
@@ -455,7 +472,6 @@ export const copy = {
       { status: "working", name: "Detectar prendas en una foto", detail: "Subís una foto con la ropa puesta (por ejemplo, frente al espejo) y la IA detecta cada prenda, con un recorte aproximado de cada una. Elegís cuáles agregar." },
 
       { status: "comingSoon", name: "Asistente de compras", detail: "Sugerencias por talle, color y presupuesto." },
-      { status: "comingSoon", name: "Personalizar tu avatar", detail: "Elegir tono de piel, pelo y contextura." },
       { status: "comingSoon", name: "Cuenta y sincronización", detail: "Iniciar sesión y tener tu ropa en todos tus dispositivos." },
       { status: "comingSoon", name: "Compartir conjunto", detail: "Mandar un conjunto por WhatsApp o redes." },
     ] as const,

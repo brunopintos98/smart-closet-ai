@@ -4,7 +4,7 @@ import { TEST_WARDROBE } from "../recommendation/testWardrobe";
 import { BODY_METRICS, bodyPaths, garmentShape, hairPaths, torsoEdge } from "./geometry";
 import { resolveKind } from "./kinds";
 import { avatarLayers } from "./layers";
-import { BODY_SHAPES, DEFAULT_AVATAR, HAIR_STYLES, parseAvatarSettings } from "./settings";
+import { BODY_SHAPES, DEFAULT_AVATAR, HAIR_STYLES, isAvatarSettings, parseAvatarSettings } from "./settings";
 
 const g = (id: string): Garment => {
   const found = TEST_WARDROBE.find((x) => x.id === id);
@@ -96,5 +96,15 @@ describe("parseAvatarSettings", () => {
   it("falls back to defaults for missing or unknown values", () => {
     expect(parseAvatarSettings(null)).toEqual(DEFAULT_AVATAR);
     expect(parseAvatarSettings({ skin: "blue", hair: "long" })).toEqual({ ...DEFAULT_AVATAR, hair: "long" });
+  });
+});
+
+describe("isAvatarSettings", () => {
+  it("accepts a complete object and rejects partial or unknown values", () => {
+    expect(isAvatarSettings(DEFAULT_AVATAR)).toBe(true);
+    expect(isAvatarSettings({ ...DEFAULT_AVATAR, body: "curvy" })).toBe(true);
+    expect(isAvatarSettings({ skin: "medium" })).toBe(false);
+    expect(isAvatarSettings({ ...DEFAULT_AVATAR, hair: "mohawk" })).toBe(false);
+    expect(isAvatarSettings("medium")).toBe(false);
   });
 });

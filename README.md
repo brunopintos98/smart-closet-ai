@@ -19,10 +19,11 @@ En las pantallas, lo que funciona no lleva etiqueta (es lo normal). Solo se marc
 | Armame un conjunto | Motor de reglas: arriba + abajo + calzado (o prenda entera + calzado), y abrigo si hace frío o llueve. |
 | Por qué este conjunto | Motivos en lenguaje simple ("Sumamos blazer azul marino porque a las 9 h hacen 11 °C"). Si ningún conjunto cumple todas las reglas, muestra el mejor posible y aclara qué regla no se cumple. |
 | Avatar en el Estudio (V4) | Lo primero que ves: un avatar ilustrado (SVG, sin fotos ni IA) se pone el conjunto con los colores de tus prendas. "Ver sin abrigo" muestra lo de abajo. "Probá otra" y "Guardar" están debajo del avatar, y las fotos reales de cada prenda, más abajo. |
+| Personalizar el avatar (V4) | Tono de piel, pelo, color de pelo y contextura, desde el perfil o el botón de paleta del avatar. Las prendas se ajustan solas a la contextura. Se guarda solo en el navegador; "Borrar mis datos" lo vuelve al original. |
 | Probá otra | Siguiente mejor opción, sin repetir y cambiando al menos dos prendas cuando se puede. |
 | Guardarropa | Tu ropa: alta con foto (cámara o galería, a mano o detectada con IA), filtros por categoría, detalle de cada prenda (tu foto + la ilustración de la app y todos sus datos), edición y borrado. Arranca vacío: no hay guardarropa de muestra. |
 | Guardados | Conjuntos con fecha, ocasión y clima del día. Se pueden borrar. |
-| Borrar mis datos | Desde el perfil, borra prendas, fotos y conjuntos del navegador. |
+| Borrar mis datos | Desde el perfil, borra prendas, fotos y conjuntos del navegador, y vuelve el avatar al original. |
 | Catalogar con IA (V2) | En el formulario de prenda, Claude Haiku 5.5 completa los datos a partir de la foto; el usuario revisa antes de guardar. Requiere configuración (ver abajo); si falta, la app muestra un mensaje y se completa a mano. |
 | Recomendación con IA (V2) | Las reglas arman los mejores 15 conjuntos y Claude Haiku 5.5 elige los 3 mejores, con una explicación en voseo, según lo que escribas en "Contame a dónde vas hoy". Si la IA falla o llega al tope diario, deciden las reglas y la app lo avisa. |
 | Chat "Contame a dónde vas hoy" (V2) | El texto se usa como contexto para elegir el conjunto y las palabras clave preseleccionan la ocasión. Si la IA no está disponible, lo avisa y recomiendan las reglas. |
@@ -30,7 +31,7 @@ En las pantallas, lo que funciona no lleva etiqueta (es lo normal). Solo se marc
 
 ### 🟣 Próximamente (visible, no funcional)
 - Asistente de compras por talle, color y presupuesto (sección Compras; el botón "Avisame cuando esté" solo muestra un mensaje y no guarda nada).
-- Personalizar el avatar, iniciar sesión y sincronizar entre dispositivos (perfil, arriba a la derecha).
+- Iniciar sesión y sincronizar entre dispositivos (perfil, arriba a la derecha).
 - Compartir conjunto.
 
 ## Cómo funciona la recomendación
