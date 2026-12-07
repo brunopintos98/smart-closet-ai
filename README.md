@@ -13,7 +13,7 @@ En las pantallas, lo que funciona no lleva etiqueta (es lo normal). Solo se marc
 ### ✅ Funciona
 | Función | Detalle |
 |---|---|
-| Clima del día | Temperatura actual, mínima/máxima, probabilidad de lluvia y ciudad, vía Open-Meteo. Usa la temperatura de la mañana (7-11 h) y de la tarde (13-18 h), no solo la actual. |
+| Clima del día | Píldora arriba a la derecha del Estudio (temperatura, lluvia y ciudad); al tocarla se abre el detalle: mínima/máxima, cambio de ciudad y modo manual. Vía Open-Meteo. Usa la temperatura de la mañana (7-11 h) y de la tarde (13-18 h), no solo la actual. |
 | Ubicación | Geolocalización del navegador. Si la rechazás o falla, usa Buenos Aires y podés buscar otra ciudad. |
 | Clima manual | Si Open-Meteo no responde, aparece "No pudimos traer el clima" y cargás temperatura y lluvia a mano. La recomendación sigue andando. |
 | Armame un conjunto | Motor de reglas: arriba + abajo + calzado (o prenda entera + calzado), y abrigo si hace frío o llueve. |

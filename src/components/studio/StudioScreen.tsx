@@ -11,7 +11,7 @@ import type { SavedOutfit, ScoredOutfit } from "@/types/outfit";
 import type { Occasion } from "@/types/wardrobe";
 import type { WeatherSnapshot } from "@/types/weather";
 import { useToast } from "../Toast";
-import { WeatherCard } from "../WeatherCard";
+import { WeatherChip } from "../WeatherChip";
 import { ColdStartNotice } from "./ColdStartNotice";
 import { OccasionChat } from "./OccasionChat";
 import { OccasionPicker } from "./OccasionPicker";
@@ -126,8 +126,9 @@ export function StudioScreen() {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-3">
           <p className="eyebrow">{copy.studio.eyebrow}</p>
+          <WeatherChip weather={weather} />
         </div>
         <h1 className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl">{copy.studio.title}</h1>
         <p className="max-w-prose text-muted">{copy.studio.subtitle}</p>
@@ -148,22 +149,8 @@ export function StudioScreen() {
         </section>
       )}
 
-      <WeatherCard weather={weather} />
       <OccasionChat aiEnabled={aiEnabled} note={note} onNoteChange={setNote} onDetected={changeOccasion} />
       <OccasionPicker value={occasion} onChange={changeOccasion} />
-
-      <div className="space-y-2">
-        <button
-          type="button"
-          className="btn btn-primary w-full py-4 text-base"
-          onClick={() => generate()}
-          disabled={!weather.weather || busy}
-        >
-          {busy ? <Loader2 className="size-5 animate-spin" /> : <Sparkles className="size-5" />}
-          {busy ? copy.studio.thinking : copy.studio.generate}
-        </button>
-        {aiEnabled && <p className="text-center text-xs text-muted">{copy.studio.aiConsent}</p>}
-      </div>
 
       {generated?.result.status === "insufficient" && (
         <ColdStartNotice
@@ -185,6 +172,20 @@ export function StudioScreen() {
           onSave={save}
         />
       )}
+
+      {/* Sticks above the bottom nav on phones so the main action is always at hand. */}
+      <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 -mx-4 space-y-2 bg-paper/90 px-4 pb-3 pt-3 backdrop-blur sm:bottom-0">
+        <button
+          type="button"
+          className="btn btn-primary w-full py-4 text-base shadow-lg shadow-ink/10"
+          onClick={() => generate()}
+          disabled={!weather.weather || busy}
+        >
+          {busy ? <Loader2 className="size-5 animate-spin" /> : <Sparkles className="size-5" />}
+          {busy ? copy.studio.thinking : copy.studio.generate}
+        </button>
+        {aiEnabled && <p className="text-center text-xs text-muted">{copy.studio.aiConsent}</p>}
+      </div>
     </div>
   );
 }

@@ -125,3 +125,10 @@ Formato: fecha · decisión · motivo · alternativas descartadas.
 - **Bug corregido:** el servidor de recomendación recibe las prendas sin la referencia a la foto (por privacidad), así que los conjuntos volvían sin foto y se guardaban así. Ahora `rehydrateGarments` reemplaza cada prenda de la respuesta por la del usuario con el mismo id.
 - **Nombre "Ilustración", no "generada con IA":** el dibujo lo hace la app con SVG según el tipo y el color. Claude no genera imágenes; generar una foto con IA requeriría otro servicio pago. Se rotula como lo que es.
 - **Motivos de la IA:** las instrucciones ahora prohíben mencionar el puntaje, "las reglas", candidatos o ids, que son internos (en producción aparecía "con puntaje 97").
+
+## V4 (07/12/2026): Estudio con avatar
+
+### 24. El clima pasa a una píldora en el encabezado del Estudio
+- **Decisión:** la tarjeta de clima deja de ocupar la parte de arriba del Estudio. En su lugar hay una píldora chica arriba a la derecha (temperatura, lluvia y ciudad) que abre la tarjeta completa en una hoja, con cambio de ciudad y modo manual. El botón "Armame un conjunto" queda fijo abajo en el celular.
+- **Motivo:** el equipo quiere que lo primero que se vea sea la pregunta "¿Qué me pongo hoy?" y el conjunto. El clima sigue siendo una entrada clave de las reglas, por eso no se esconde: la píldora siempre muestra el dato que usa la recomendación, y si el pronóstico falló lo marca en color de advertencia.
+- **Descartado:** ponerlo en el header general de la app. Ese header aparece en Guardarropa y Compras, donde el clima no aporta, y obligaba a sacar `useWeather` a un estado global.

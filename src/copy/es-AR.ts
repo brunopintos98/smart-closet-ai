@@ -202,6 +202,12 @@ export const copy = {
     backToLive: "Volver al pronóstico",
     setManually: "Cargarlo a mano",
     attribution: "Datos del clima: Open-Meteo.com",
+    chip: {
+      loading: "Clima…",
+      manual: "a mano",
+      noForecast: "sin pronóstico",
+      open: "Ver el clima de hoy y cambiar la ciudad",
+    },
   },
 
   studio: {
@@ -423,7 +429,7 @@ export const copy = {
       "No hay cuentas ni servidores con tus datos: tus prendas, fotos y conjuntos quedan solo en este navegador. Para el clima enviamos tu ubicación aproximada (redondeada a ~1 km) a Open-Meteo a través de nuestro servidor. Si usás \"Catalogar con IA\" o \"Detectar prendas en una foto\", esa foto (con tu imagen, si aparecés) se envía a Anthropic para analizarla; nuestro servidor no la guarda. Los recortes de cada prenda se hacen en tu dispositivo. Para recomendar con IA enviamos a Anthropic los datos de tus prendas (sin fotos), el clima, la ocasión y lo que escribas en el chat.",
     back: "Volver",
     capabilities: [
-      { status: "working", name: "Clima del día", detail: "Pronóstico de Open-Meteo según tu ubicación o la ciudad que elijas, con cache de 15 minutos." },
+      { status: "working", name: "Clima del día", detail: "Pronóstico de Open-Meteo según tu ubicación o la ciudad que elijas, con cache de 15 minutos. Se ve arriba a la derecha del Estudio; tocalo para ver el detalle." },
       { status: "working", name: "Buscador de ciudades", detail: "Geocoding de Open-Meteo. Si no damos con tu ubicación, usamos Buenos Aires." },
       { status: "working", name: "Clima manual", detail: "Si el pronóstico falla, cargás temperatura y lluvia a mano y la recomendación sigue andando." },
       { status: "working", name: "Armame un conjunto", detail: "Motor de reglas: formalidad, abrigo según la mañana y la tarde, lluvia, colores y no repetir lo que guardaste esta semana." },

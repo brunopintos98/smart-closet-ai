@@ -7,10 +7,11 @@ import { searchCities } from "@/lib/weather/client";
 import type { GeocodingResult } from "@/lib/weather/openMeteo";
 import type { WeatherController } from "@/lib/weather/useWeather";
 
-function locationLabel(w: WeatherController): string {
+export function locationLabel(w: WeatherController, short = false): string {
   if (!w.location) return "";
   if (w.location.kind === "geo") return copy.weather.currentLocation;
   const { name, region, country } = w.location.location;
+  if (short) return name;
   return [name, region && region !== name ? region : null, country].filter(Boolean).join(", ");
 }
 
@@ -131,16 +132,19 @@ function ManualControls({ weather }: { weather: WeatherController }) {
   );
 }
 
-export function WeatherCard({ weather }: { weather: WeatherController }) {
+/** `plain` drops the card frame and heading, for use inside a sheet. */
+export function WeatherCard({ weather, plain = false }: { weather: WeatherController; plain?: boolean }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const { status, useManual } = weather;
   const live = status === "ready" && !weather.manualMode ? weather.weather : null;
 
   return (
-    <section className="rounded-3xl bg-surface p-5 ring-1 ring-line" aria-labelledby="weather-title">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="weather-title" className="eyebrow">{copy.weather.title}</h2>
-      </div>
+    <section
+      className={plain ? "" : "rounded-3xl bg-surface p-5 ring-1 ring-line"}
+      aria-labelledby={plain ? undefined : "weather-title"}
+      aria-label={plain ? copy.weather.title : undefined}
+    >
+      {!plain && <h2 id="weather-title" className="eyebrow">{copy.weather.title}</h2>}
 
       {(status === "locating" || status === "loading") && !weather.manualMode && (
         <div className="mt-4 animate-pulse space-y-3" aria-live="polite">
