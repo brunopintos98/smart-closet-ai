@@ -200,7 +200,7 @@ export function PhotoImportSheet({ open, onClose }: { open: boolean; onClose: ()
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={item.crop.url} alt="" className="size-full object-cover" />
                       ) : (
-                        <GarmentIllustration kind={s.kind} category={s.category} color={s.color} className="size-full p-2" />
+                        <GarmentIllustration kind={s.kind} category={s.category} color={s.color} pattern={s.pattern} className="size-full p-2" />
                       )}
                     </div>
                     <div className="min-w-0 flex-1 space-y-2">

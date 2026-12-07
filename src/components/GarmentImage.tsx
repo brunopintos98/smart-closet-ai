@@ -39,6 +39,7 @@ export function GarmentImage({ garment, className = "" }: { garment: Garment; cl
           kind={garment.kind}
           category={garment.category}
           color={garment.color}
+          pattern={garment.pattern}
           className="size-full p-[14%]"
         />
       )}

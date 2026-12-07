@@ -3,7 +3,7 @@
  * Code stays in English; review all copy in one place.
  */
 import type { Reason, RuleViolation } from "@/types/outfit";
-import type { ColorId, GarmentCategory, Occasion, Warmth } from "@/types/wardrobe";
+import type { ColorId, GarmentCategory, GarmentPattern, Occasion, Warmth } from "@/types/wardrobe";
 
 const lcFirst = (s: string) => (s ? s[0].toLocaleLowerCase("es-AR") + s.slice(1) : s);
 const days = (n: number) => (n === 1 ? "1 día" : `${n} días`);
@@ -37,6 +37,14 @@ export const warmthLabels: Record<Warmth, string> = {
   light: "Liviano",
   medium: "Medio",
   warm: "Abrigado",
+};
+
+export const patternLabels: Record<GarmentPattern, string> = {
+  solid: "Liso",
+  striped: "Rayas",
+  checked: "Cuadros",
+  dotted: "Lunares",
+  print: "Estampado",
 };
 
 export const colorLabels: Record<ColorId, string> = {
@@ -332,6 +340,7 @@ export const copy = {
     nameRequired: "Poné un nombre para reconocerla.",
     category: "Categoría",
     color: "Color principal",
+    pattern: "Diseño",
     warmth: "Abrigo",
     formality: "Formalidad",
     occasions: "Ocasiones aptas",
@@ -372,7 +381,8 @@ export const copy = {
     photo: "Tu foto",
     noPhoto: "Esta prenda no tiene foto. Podés agregarle una desde Editar.",
     illustration: "Ilustración",
-    illustrationNote: "Dibujo que hace la app según el tipo y el color de la prenda.",
+    illustrationNote: "Dibujo que hace la app según el tipo, el color y el diseño de la prenda.",
+    pattern: "Diseño",
     category: "Categoría",
     color: "Color",
     warmth: "Abrigo",
@@ -466,9 +476,10 @@ export const copy = {
       { status: "working", name: "Personalizar tu avatar", detail: "Tono de piel, pelo, color de pelo y contextura (recta, con curvas u hombros anchos). Desde el perfil o el botón del avatar. Se guarda solo en este navegador." },
       { status: "working", name: "Probá otra", detail: "Muestra la siguiente mejor opción sin repetir." },
       { status: "working", name: "Guardarropa", detail: "Carga de tu ropa con foto (a mano o detectada con IA), filtros, detalle de cada prenda con su foto y su ilustración, edición y borrado." },
-      { status: "working", name: "Conjuntos guardados", detail: "Con fecha, ocasión y clima del día. Se pueden borrar." },
+      { status: "working", name: "Conjuntos guardados", detail: "Con fecha, ocasión, clima del día y tu avatar vestido con ese conjunto. Se pueden borrar." },
+      { status: "working", name: "Diseño de la prenda", detail: "Liso, rayas, cuadros, lunares o estampado. La IA lo detecta en la foto y el dibujo y el avatar lo muestran." },
       { status: "working", name: "Chat \"Contame a dónde vas\"", detail: "Con IA activada, Claude Haiku 5.5 lee lo que escribís y lo usa para elegir entre los conjuntos que arman las reglas. Además detecta palabras clave para preseleccionar la ocasión." },
-      { status: "working", name: "Catalogar con IA", detail: "Claude Haiku 5.5 completa nombre, categoría, color, abrigo, formalidad, ocasiones y lluvia a partir de la foto. Vos revisás antes de guardar. Tiene un límite diario de fotos para controlar el costo." },
+      { status: "working", name: "Catalogar con IA", detail: "Claude Haiku 5.5 completa nombre, categoría, color, diseño, abrigo, formalidad, ocasiones y lluvia a partir de la foto. Vos revisás antes de guardar. Tiene un límite diario de fotos para controlar el costo." },
       { status: "working", name: "Detectar prendas en una foto", detail: "Subís una foto con la ropa puesta (por ejemplo, frente al espejo) y la IA detecta cada prenda, con un recorte aproximado de cada una. Elegís cuáles agregar." },
 
       { status: "comingSoon", name: "Asistente de compras", detail: "Sugerencias por talle, color y presupuesto." },

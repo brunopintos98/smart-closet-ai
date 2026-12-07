@@ -1,4 +1,6 @@
+import { useId } from "react";
 import { COLORS } from "@/lib/recommendation/colors";
+import { PatternDef } from "../PatternFill";
 import { BODY_METRICS, VIEWBOX, bodyPaths, garmentShape, hairPaths } from "@/lib/avatar/geometry";
 import type { AvatarLayer } from "@/lib/avatar/layers";
 import { DEFAULT_AVATAR, HAIR_HEX, SKIN_HEX, type AvatarSettings } from "@/lib/avatar/settings";
@@ -28,6 +30,7 @@ export function Avatar({
   /** Accessible description; omit to hide the drawing from screen readers. */
   title?: string;
 }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const m = BODY_METRICS[settings.body];
   const body = bodyPaths(m);
   const hair = hairPaths(settings.hair);
@@ -75,9 +78,18 @@ export function Avatar({
           })
         : layers.map((layer) => {
             const s = garmentShape(layer.kind, m);
+            const hex = COLORS[layer.color].hex;
+            const patternId = `p${uid}${layer.slot}`;
+            const patterned = layer.pattern && layer.pattern !== "solid";
             return (
               <g key={`${layer.slot}-${layer.garmentId}`} className="animate-fade">
-                <path d={s.fill} fill={COLORS[layer.color].hex} stroke={OUTLINE} strokeWidth={1.4} strokeLinejoin="round" />
+                {patterned && (
+                  <defs>
+                    <PatternDef id={patternId} pattern={layer.pattern} hex={hex} size={9} />
+                  </defs>
+                )}
+                <path d={s.fill} fill={hex} stroke={OUTLINE} strokeWidth={1.4} strokeLinejoin="round" />
+                {patterned && <path d={s.fill} fill={`url(#${patternId})`} />}
                 <path d={s.details} fill="none" stroke={DETAIL} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
               </g>
             );

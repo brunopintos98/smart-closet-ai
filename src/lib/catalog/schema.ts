@@ -4,11 +4,13 @@ import {
   GARMENT_CATEGORIES,
   GARMENT_KINDS,
   OCCASIONS,
+  PATTERNS,
   WARMTH_LEVELS,
   type ColorId,
   type Formality,
   type GarmentCategory,
   type GarmentKind,
+  type GarmentPattern,
   type Occasion,
   type Warmth,
 } from "@/types/wardrobe";
@@ -27,11 +29,17 @@ export const CatalogItemSchema = z.object({
   category: z.enum(GARMENT_CATEGORIES),
   kind: z.enum(GARMENT_KINDS),
   color: z.enum(COLOR_IDS),
+  pattern: z.enum(PATTERNS),
   warmth: z.enum(WARMTH_LEVELS),
   formality: z.number().int(),
   occasions: z.array(z.enum(OCCASIONS)),
   rainFriendly: z.boolean(),
   box: ModelBoxSchema,
+});
+
+/** A missing or unknown pattern is not worth dropping the item: it is drawn solid. */
+const LenientItemSchema = CatalogItemSchema.extend({
+  pattern: z.enum(PATTERNS).optional().catch(undefined),
 });
 
 /**
@@ -57,6 +65,7 @@ export interface CatalogSuggestion {
   category: GarmentCategory;
   kind?: GarmentKind;
   color: ColorId;
+  pattern?: GarmentPattern;
   warmth: Warmth;
   formality: Formality;
   occasions: Occasion[];
@@ -98,7 +107,7 @@ export function normalizeBox(
 }
 
 function normalizeItem(raw: unknown, size: ImageSize): CatalogSuggestion | null {
-  const parsed = CatalogItemSchema.safeParse(raw);
+  const parsed = LenientItemSchema.safeParse(raw);
   if (!parsed.success) return null;
   const o = parsed.data;
   const name = o.name.replace(/\s+/g, " ").trim().slice(0, MAX_NAME_LENGTH);
@@ -108,6 +117,7 @@ function normalizeItem(raw: unknown, size: ImageSize): CatalogSuggestion | null 
     category: o.category,
     kind: KINDS_FOR_CATEGORY[o.category].includes(o.kind) ? o.kind : undefined,
     color: o.color,
+    pattern: o.pattern,
     warmth: o.warmth,
     formality: Math.min(5, Math.max(1, Math.round(o.formality))) as Formality,
     occasions: [...new Set(o.occasions)],

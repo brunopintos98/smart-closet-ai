@@ -146,3 +146,9 @@ Formato: fecha · decisión · motivo · alternativas descartadas.
 - **Motivo:** que la persona se reconozca en el avatar sin pedirle medidas ni una foto. Las contexturas son neutras y no se asumen por la ropa que tiene la persona.
 - **Reemplaza:** "Avatar con tus medidas" (Próximamente). Con tres contexturas el avatar no usa medidas reales, así que se renombra "Tu avatar" para no prometer de más.
 - **Nada sale del dispositivo:** no hace falta aviso previo ni cambiar `copy.about.privacy`.
+
+### 27. Diseño de la prenda (`pattern`) y avatar en Guardados
+- **Decisión:** las prendas tienen un campo opcional `pattern` (liso, rayas, cuadros, lunares, estampado). Se elige en el formulario y la IA lo devuelve al catalogar, en la misma llamada. Las ilustraciones y el avatar lo dibujan con un `<pattern>` SVG cuyo trazo es oscuro sobre telas claras y claro sobre telas oscuras. Cada conjunto guardado muestra el avatar con ese conjunto.
+- **Costo:** sin llamadas nuevas. El campo suma unos pocos tokens de salida por prenda en `/api/catalog`; el tope diario y las validaciones no cambian.
+- **Robustez:** en el esquema de salida el campo es obligatorio, para que el modelo siempre lo complete. Al normalizar, un valor ausente o desconocido no descarta la prenda: queda sin diseño y se dibuja lisa. Las prendas guardadas antes de este cambio no tienen el campo y también se dibujan lisas.
+- **Fuera de alcance:** la recomendación no usa el diseño todavía (por ejemplo, evitar rayas con cuadros). Sería una regla nueva con sus tests.

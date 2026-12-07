@@ -1,5 +1,7 @@
-import type { ColorId, GarmentCategory, GarmentKind } from "@/types/wardrobe";
+import type { ColorId, GarmentCategory, GarmentKind, GarmentPattern } from "@/types/wardrobe";
+import { useId } from "react";
 import { COLORS } from "@/lib/recommendation/colors";
+import { PatternDef } from "./PatternFill";
 import { DEFAULT_KIND } from "@/lib/avatar/kinds";
 
 export { KINDS_BY_CATEGORY } from "@/lib/avatar/kinds";
@@ -83,16 +85,25 @@ export function GarmentIllustration({
   kind,
   category,
   color,
+  pattern,
   className,
 }: {
   kind?: GarmentKind;
   category: GarmentCategory;
   color: ColorId;
+  pattern?: GarmentPattern;
   className?: string;
 }) {
   const k = kind ?? DEFAULT_KIND[category];
+  const patternId = `gp${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const patterned = pattern && pattern !== "solid";
   return (
     <svg viewBox="0 0 100 100" className={className} role="img" aria-hidden="true">
+      {patterned && (
+        <defs>
+          <PatternDef id={patternId} pattern={pattern} hex={COLORS[color].hex} size={8} />
+        </defs>
+      )}
       <path
         d={BODY[k]}
         fill={COLORS[color].hex}
@@ -100,6 +111,7 @@ export function GarmentIllustration({
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
+      {patterned && <path d={BODY[k]} fill={`url(#${patternId})`} />}
       <Details kind={k} />
     </svg>
   );

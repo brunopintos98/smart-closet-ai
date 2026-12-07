@@ -42,6 +42,10 @@ export const COLOR_IDS = [
 ] as const;
 export type ColorId = (typeof COLOR_IDS)[number];
 
+/** Surface pattern, drawn over the color in illustrations and the avatar. */
+export const PATTERNS = ["solid", "striped", "checked", "dotted", "print"] as const;
+export type GarmentPattern = (typeof PATTERNS)[number];
+
 /** Drives which SVG illustration is drawn when a garment has no photo. */
 export const GARMENT_KINDS = [
   "tshirt",
@@ -69,6 +73,8 @@ export interface Garment {
   category: GarmentCategory;
   kind?: GarmentKind;
   color: ColorId;
+  /** Missing on garments saved before patterns existed: drawn as solid. */
+  pattern?: GarmentPattern;
   warmth: Warmth;
   formality: Formality;
   occasions: Occasion[];

@@ -3,7 +3,8 @@ import { GARMENT_KINDS, type Garment } from "@/types/wardrobe";
 import { TEST_WARDROBE } from "../recommendation/testWardrobe";
 import { BODY_METRICS, bodyPaths, garmentShape, hairPaths, torsoEdge } from "./geometry";
 import { resolveKind } from "./kinds";
-import { avatarLayers } from "./layers";
+import { patternInk } from "./patterns";
+import { avatarLayers, piecesFromGarments } from "./layers";
 import { BODY_SHAPES, DEFAULT_AVATAR, HAIR_STYLES, isAvatarSettings, parseAvatarSettings } from "./settings";
 
 const g = (id: string): Garment => {
@@ -40,11 +41,23 @@ describe("avatarLayers", () => {
 
   it("carries kind and color from the garment", () => {
     const [shoes] = avatarLayers({ footwear: g("s-sneakers-white") });
-    expect(shoes).toEqual({ slot: "footwear", garmentId: "s-sneakers-white", kind: "sneakers", color: "white" });
+    expect(shoes).toEqual({ slot: "footwear", garmentId: "s-sneakers-white", kind: "sneakers", color: "white", pattern: undefined });
+  });
+
+  it("carries the pattern so the avatar can draw it", () => {
+    const [top] = avatarLayers({ top: { ...g("s-shirt-lightblue"), pattern: "striped" } });
+    expect(top.pattern).toBe("striped");
   });
 
   it("returns nothing without an outfit", () => {
     expect(avatarLayers(null)).toEqual([]);
+  });
+});
+
+describe("piecesFromGarments", () => {
+  it("rebuilds the slots of a saved outfit from its garments", () => {
+    const pieces = piecesFromGarments([g("s-blazer-navy"), g("s-shirt-lightblue"), g("s-trousers-black"), g("s-loafers-suede")]);
+    expect(avatarLayers(pieces).map((l) => l.garmentId)).toEqual(["s-trousers-black", "s-loafers-suede", "s-shirt-lightblue", "s-blazer-navy"]);
   });
 });
 
@@ -106,5 +119,12 @@ describe("isAvatarSettings", () => {
     expect(isAvatarSettings({ skin: "medium" })).toBe(false);
     expect(isAvatarSettings({ ...DEFAULT_AVATAR, hair: "mohawk" })).toBe(false);
     expect(isAvatarSettings("medium")).toBe(false);
+  });
+});
+
+describe("patternInk", () => {
+  it("uses dark marks on light fabric and light marks on dark fabric", () => {
+    expect(patternInk("#f4f2ee")).toMatch(/^rgba\(0,0,0/);
+    expect(patternInk("#1f1f1f")).toMatch(/^rgba\(255,255,255/);
   });
 });

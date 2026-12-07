@@ -52,6 +52,7 @@ describe("normalizeCatalogOutput", () => {
     category: "top",
     kind: "shirt",
     color: "green",
+    pattern: "checked",
     warmth: "light",
     formality: 2,
     occasions: ["casual", "casual", "dinner"],
@@ -67,6 +68,7 @@ describe("normalizeCatalogOutput", () => {
       category: "top",
       kind: "shirt",
       color: "green",
+      pattern: "checked",
       warmth: "light",
       formality: 2,
       occasions: ["casual", "dinner"],
@@ -89,6 +91,13 @@ describe("normalizeCatalogOutput", () => {
 
   it("caps the number of items", () => {
     expect(out(...Array.from({ length: 12 }, () => item))).toHaveLength(8);
+  });
+
+  it("keeps an item whose pattern is missing or unknown, without a pattern", () => {
+    const noPattern = Object.fromEntries(Object.entries(item).filter(([key]) => key !== "pattern"));
+    expect(out(noPattern)[0].pattern).toBeUndefined();
+    expect(out({ ...item, pattern: "paisley" })).toHaveLength(1);
+    expect(out({ ...item, pattern: "paisley" })[0].pattern).toBeUndefined();
   });
 
   it("clamps formality and drops a kind that does not match the category", () => {

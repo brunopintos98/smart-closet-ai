@@ -1,5 +1,5 @@
 import type { OutfitPieces } from "@/types/outfit";
-import type { ColorId, Garment, GarmentKind } from "@/types/wardrobe";
+import type { ColorId, Garment, GarmentKind, GarmentPattern } from "@/types/wardrobe";
 import { resolveKind } from "./kinds";
 
 export type AvatarSlot = keyof OutfitPieces;
@@ -9,6 +9,7 @@ export interface AvatarLayer {
   garmentId: string;
   kind: GarmentKind;
   color: ColorId;
+  pattern?: GarmentPattern;
 }
 
 /**
@@ -29,6 +30,16 @@ export function avatarLayers(
     if (!g) return [];
     if (hasDress && (slot === "top" || slot === "bottom")) return [];
     if (slot === "outerwear" && !showOuterwear) return [];
-    return [{ slot, garmentId: g.id, kind: resolveKind(g.category, g.kind), color: g.color }];
+    return [{ slot, garmentId: g.id, kind: resolveKind(g.category, g.kind), color: g.color, pattern: g.pattern }];
   });
+}
+
+/**
+ * Saved outfits keep a flat list of garments. Each category maps to the
+ * slot of the same name; the first garment per category wins.
+ */
+export function piecesFromGarments(garments: Garment[]): Partial<OutfitPieces> {
+  const pieces: Partial<OutfitPieces> = {};
+  for (const g of garments) pieces[g.category] ??= g;
+  return pieces;
 }

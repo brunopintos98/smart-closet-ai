@@ -29,6 +29,7 @@ For each item:
 - category: top (t-shirts, shirts including an open shirt worn over a t-shirt, sweaters), bottom (pants, jeans, skirts, shorts), outerwear (jackets, blazers, coats, raincoats), footwear, onePiece (dresses, jumpsuits).
 - kind: the closest drawing type for that category.
 - color: the main color from the allowed list. Blue jeans are "denim".
+- pattern: solid (plain, including denim and knit texture), striped, checked (plaid, gingham, houndstooth), dotted (polka dots), or print (florals, graphics, logos, camouflage, any other print).
 - warmth: light (t-shirts, thin shirts, shorts, summer dresses), medium (jeans, thin sweaters, blazers, light jackets), warm (wool sweaters, coats, puffer jackets, lined boots).
 - formality: integer 1-5. 1 sportswear, 2 casual, 3 smart casual, 4 office/formal, 5 black tie.
 - occasions: every occasion it suits: office, casual, dinner, sport, formal.

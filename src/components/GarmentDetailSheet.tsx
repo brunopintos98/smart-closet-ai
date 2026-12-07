@@ -2,7 +2,7 @@
 
 import { Pencil } from "lucide-react";
 import type { ReactNode } from "react";
-import { categoryLabels, colorLabels, copy, formalityLabels, occasionLabels, warmthLabels } from "@/copy/es-AR";
+import { categoryLabels, colorLabels, copy, formalityLabels, occasionLabels, patternLabels, warmthLabels } from "@/copy/es-AR";
 import { COLORS } from "@/lib/recommendation/colors";
 import type { Garment } from "@/types/wardrobe";
 import { usePhotoUrl } from "./GarmentImage";
@@ -48,7 +48,7 @@ export function GarmentDetailSheet({
         </figure>
         <figure className="space-y-1.5">
           <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-sand ring-1 ring-line">
-            <GarmentIllustration kind={garment.kind} category={garment.category} color={garment.color} className="size-full p-[14%]" />
+            <GarmentIllustration kind={garment.kind} category={garment.category} color={garment.color} pattern={garment.pattern} className="size-full p-[14%]" />
           </div>
           <figcaption className="eyebrow !text-[10px]">{d.illustration}</figcaption>
         </figure>
@@ -63,6 +63,7 @@ export function GarmentDetailSheet({
             {colorLabels[garment.color]}
           </span>
         </Row>
+        <Row label={d.pattern}>{patternLabels[garment.pattern ?? "solid"]}</Row>
         <Row label={d.warmth}>{warmthLabels[garment.warmth]}</Row>
         <Row label={d.formality}>
           {garment.formality} · {formalityLabels[garment.formality]}

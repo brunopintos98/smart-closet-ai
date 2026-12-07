@@ -2,7 +2,7 @@
 
 import { Camera, ImageOff, Loader2, Wand2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { categoryLabels, colorLabels, copy, formalityLabels, occasionLabels, warmthLabels } from "@/copy/es-AR";
+import { categoryLabels, colorLabels, copy, formalityLabels, occasionLabels, patternLabels, warmthLabels } from "@/copy/es-AR";
 import { compressImage, ImageProcessingError } from "@/lib/image/compress";
 import { COLORS } from "@/lib/recommendation/colors";
 import { deletePhoto, loadPhoto, savePhoto } from "@/lib/storage/photos";
@@ -13,6 +13,7 @@ import {
   COLOR_IDS,
   GARMENT_CATEGORIES,
   OCCASIONS,
+  PATTERNS,
   WARMTH_LEVELS,
   type Formality,
   type Garment,
@@ -186,7 +187,7 @@ export function GarmentForm({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={previewUrl} alt="" className="size-full object-cover" />
               ) : (
-                <GarmentIllustration kind={draft.kind} category={draft.category} color={draft.color} className="size-full p-3" />
+                <GarmentIllustration kind={draft.kind} category={draft.category} color={draft.color} pattern={draft.pattern} className="size-full p-3" />
               )}
             </div>
             <div className="space-y-1">
@@ -302,6 +303,22 @@ export function GarmentForm({
                 className={`size-9 rounded-full ring-1 ring-black/15 transition ${draft.color === c ? "ring-2 ring-ink ring-offset-2 ring-offset-paper" : ""}`}
                 style={{ backgroundColor: COLORS[c].hex }}
               />
+            ))}
+          </div>
+        </Field>
+
+        <Field label={copy.garmentForm.pattern}>
+          <div className="flex flex-wrap gap-2">
+            {PATTERNS.map((p) => (
+              <button
+                key={p}
+                type="button"
+                aria-pressed={(draft.pattern ?? "solid") === p}
+                className={chip((draft.pattern ?? "solid") === p)}
+                onClick={() => set("pattern", p)}
+              >
+                {patternLabels[p]}
+              </button>
             ))}
           </div>
         </Field>

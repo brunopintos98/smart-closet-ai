@@ -22,7 +22,8 @@ En las pantallas, lo que funciona no lleva etiqueta (es lo normal). Solo se marc
 | Personalizar el avatar (V4) | Tono de piel, pelo, color de pelo y contextura, desde el perfil o el botón de paleta del avatar. Las prendas se ajustan solas a la contextura. Se guarda solo en el navegador; "Borrar mis datos" lo vuelve al original. |
 | Probá otra | Siguiente mejor opción, sin repetir y cambiando al menos dos prendas cuando se puede. |
 | Guardarropa | Tu ropa: alta con foto (cámara o galería, a mano o detectada con IA), filtros por categoría, detalle de cada prenda (tu foto + la ilustración de la app y todos sus datos), edición y borrado. Arranca vacío: no hay guardarropa de muestra. |
-| Guardados | Conjuntos con fecha, ocasión y clima del día. Se pueden borrar. |
+| Guardados | Conjuntos con fecha, ocasión, clima del día y una miniatura del avatar con ese conjunto. Se pueden borrar. |
+| Diseño de la prenda (V4) | Liso, rayas, cuadros, lunares o estampado. Se elige en el formulario o lo completa la IA al catalogar; las ilustraciones y el avatar lo dibujan. |
 | Borrar mis datos | Desde el perfil, borra prendas, fotos y conjuntos del navegador, y vuelve el avatar al original. |
 | Catalogar con IA (V2) | En el formulario de prenda, Claude Haiku 5.5 completa los datos a partir de la foto; el usuario revisa antes de guardar. Requiere configuración (ver abajo); si falta, la app muestra un mensaje y se completa a mano. |
 | Recomendación con IA (V2) | Las reglas arman los mejores 15 conjuntos y Claude Haiku 5.5 elige los 3 mejores, con una explicación en voseo, según lo que escribas en "Contame a dónde vas hoy". Si la IA falla o llega al tope diario, deciden las reglas y la app lo avisa. |
